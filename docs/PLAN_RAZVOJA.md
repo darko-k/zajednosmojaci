@@ -1,6 +1,6 @@
 # Zajedno smo jači – koncept i plan razvoja platforme
 
-> Verzija 1.1 · oktobar 2026 · ciljni obim: 1.000.000 korisnika
+> Verzija 1.2 · oktobar 2026 · ciljni obim: 1.000.000 korisnika
 
 ## 1. Vizija u jednoj rečenici
 
@@ -27,7 +27,8 @@ Problem  →  Grupa (isti problem + lokacija)  →  Diskusija  →  Prijedlog
 | **Lista ugroženih** | Verifikovani slučajevi (preko partnerske organizacije/centra za socijalni rad), zaštićeni podaci, javno samo ono što je osoba dozvolila. |
 | **Organizacije** | Udruženja, firme, mjesne zajednice, NVO. Uloge: vlasnik, admin, moderator, član, pratilac. Organizacija može voditi inicijative, objavljivati, primati donacije (uz verifikaciju). |
 | **Feed i personalizacija** | Kao TikTok/X/Instagram: „Za tebe“ (preporuke), „Praćeno“, „Moje grupe“, „Blizu mene“. Korisnik bira teme, lokacije, prati/utišava/blokira osobe, grupe i organizacije, sakriva kategorije. |
-| **Komunikacija** | Komentari u nitima, chat grupe/inicijative u realnom vremenu, direktne poruke (uz kontrolu privatnosti), obavještenja (push, e-mail). |
+| **Komunikacija** | Komentari u nitima, chat grupe/inicijative u realnom vremenu, direktne poruke (uz kontrolu privatnosti), obavještenja (push, e-mail). Detaljno u poglavlju 5. |
+| **AI asistent @Zajedno** | Bot kojeg korisnik pozove u komentaru ili chatu (kao bot na X-u) i koji odgovara na pitanja, sažima diskusije, nalazi slične probleme i rješenja. Detaljno u poglavlju 6. |
 | **Analitika i mapa** | Toplotna mapa problema, „snaga grupe“, trendovi po opštinama, izvještaji za medije i institucije (agregirano, anonimizirano). |
 | **Moderacija i povjerenje** | Prijave sadržaja, reputacija korisnika, AI predfiltriranje, ručni moderatori, žalbeni postupak. |
 
@@ -48,9 +49,95 @@ Kombinacija normalizovanih faktora: broj članova (log-skala) · rast u posljedn
 
 Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijevanim vrijednostima – tako kasnije možemo dodati i drugačije modele (npr. delegirano glasanje) bez promjene koda.
 
-## 4. Softverska arhitektura
+## 4. Jasan prikaz svakog problema i mogućeg rješenja
 
-**Princip: modularni monolit za jezgro + izdvojeni servisi samo tamo gdje opterećenje to traži.** Za 1.000.000 korisnika računamo realno **100–200k dnevno aktivnih**, do **20–30k istovremenih** u vršnim satima (npr. kad stigne račun za struju ili tokom glasanja) i desetine miliona redova u tabelama podrške, komentara i glasova. Jezgro (profili, problemi, grupe, prijedlozi, organizacije) ostaje jedna dobro podijeljena aplikacija – brža za razvoj i pouzdanija. **Od početka kao zasebni, nezavisno skalabilni servisi:** chat/realtime, feed, notifikacije i plaćanja. Moduli komuniciraju preko događaja (event bus), pa se svaki dio može skalirati bez diranja ostatka.
+Cilj: svako za **10 sekundi** razumije šta je problem, koliko je velik, ko je nadležan, šta je do sada urađeno i koja su rješenja na stolu.
+
+**Kartica problema (standardizovana za sve probleme):**
+
+- Naslov i kratak opis (AI predlaže jasnu formulaciju dok korisnik piše) · kategorija · lokacija na mapi · „traje od“.
+- Ključni brojevi: **broj pogođenih**, ukupni mjesečni trošak (KM), prosječna ozbiljnost, rast u zadnjih 30 dana, „snaga grupe“.
+- **Statusna traka (semafor):** Prijavljen → Potvrđen (≥ N osoba) → U analizi → Ima prijedlog → Na glasanju → U realizaciji → Riješen / Djelimično riješen / Neriješen – uz datum svake promjene.
+- **Nadležna institucija** (npr. elektrodistribucija, vodovod, općina, regulatorna agencija) s kontaktom i pratilom: „institucija obaviještena – odgovor čeka X dana“. Institucije dobijaju verifikovane naloge i službene odgovore s posebnom oznakom.
+- **Dokazi:** slike, računi, dokumenti, mjerenja – s automatskim skrivanjem ličnih podataka (ime, adresa, broj brojila).
+- **Vremenska linija** svih događaja (prijave, sastanci, odgovori, glasanja, uplate).
+- **AI sažetak** od 3–5 rečenica: šta je problem, šta ljudi predlažu, koja su otvorena pitanja – osvježava se kako diskusija raste.
+
+**Kartica rješenja / prijedloga:**
+
+- Šta se predlaže, ko izvršava, rok, procijenjeni trošak i izvor novca, potrebni volonteri.
+- **Mapa argumenata:** argumenti *Za* i *Protiv* u dvije kolone, rangirani po podršci (umjesto beskrajnog niza komentara); rizici i pretpostavke.
+- **Poređenje rješenja jedno pored drugog** (trošak, brzina, izvodljivost, podrška) kad za isti problem postoji više prijedloga.
+- Traka napretka: podrška prema pragu od 10%, zatim sredstva i volonteri prema cilju.
+- **„Riješeno negdje drugo“:** baza znanja uspješnih rješenja iz drugih mjesta – kad neko prijavi problem, platforma odmah pokaže kako je isti problem riješen u drugom gradu i ko je to vodio.
+- Nakon realizacije: izvještaj prije/poslije, ocjena uspjeha od strane pogođenih, priča o uspjehu za feed.
+
+**Vizualizacija:** toplotna mapa i mapa po opštinama, grafovi trenda, „top 10 problema u mom mjestu“, poređenje grad/selo, kontrolna tabla za organizacije i institucije.
+
+## 5. Komunikacija na vrhunskom nivou
+
+**Struktura umjesto haosa:**
+
+- **Tipovi komentara:** Pitanje · Iskustvo („i meni se desilo“) · Prijedlog · Dokaz · Protuargument · Ažuriranje. Filtriranje po tipu i jasan vizuelni znak.
+- **Pitanja s prihvaćenim odgovorom** (kao Stack Overflow) – najbolji odgovor ostaje na vrhu niti.
+- Niti (thread) s ograničenom dubinom, „najkorisnije prvo“ rangiranje, sažimanje dugih niti.
+- **Chat sobe po temama** unutar grupe (npr. „Računi“, „Pravna pitanja“, „Akcija subota“), prikačene poruke, ankete u chatu, kalendar događaja i sastanaka, zadaci (ko šta radi do kada).
+
+**Kvalitet i ton:**
+
+- **Podsticaj prije objave:** ako je poruka uvredljiva ili agresivna, platforma ljubazno predloži preformulaciju („Želite li to reći ovako?“) – smanjuje svađe bez cenzure.
+- **Bilješke zajednice** (kao Community Notes na X-u): korisnici iz različitih „tabora“ dodaju kontekst netačnim tvrdnjama; prikazuje se tek kad se slože ljudi koji se inače ne slažu.
+- **Oznake stručnjaka:** verifikovani pravnik, ljekar, inženjer, ekonomista, socijalni radnik – njihovi odgovori su istaknuti; dobrovoljni „stručni dežurni“ po oblasti.
+- Reputacija za korisne doprinose (prihvaćeni odgovori, potvrđeni dokazi, realizovane inicijative), a ne za broj objava.
+- Jasna pravila zajednice, prikazana kratko prilikom prvog komentara.
+
+**Pristupačnost za svakoga (i selo i grad):**
+
+- **Glasovne poruke s automatskim prepisom** u tekst i **čitanje naglas** – za starije i one koji teško pišu.
+- Rad na slabom internetu (lagana verzija, offline nacrti), **SMS/Viber obavještenja** za korisnike bez pametnog telefona.
+- Automatski prijevod (BHS, latinica/ćirilica, engleski i njemački za dijasporu).
+- Dijeljenje problema i inicijativa jednim klikom na Viber, WhatsApp, Facebook – s lijepim pregledom (karticom) koji vodi nazad na platformu.
+
+**Obavještenja bez zatrpavanja:** pametni dnevni/sedmični sažetak („u tvojoj grupi: 3 nova prijedloga, 1 glasanje ističe sutra“), tihi sati, korisnik bira šta je hitno. Uživo događaji: video sastanci i „pitaj instituciju“ (AMA) s predstavnicima vlasti ili firmi.
+
+## 6. AI asistent @Zajedno (bot)
+
+Bot koji radi kao bot na X-u: korisnik u bilo kojem komentaru ili chatu napiše **@Zajedno** i pitanje, a bot odgovori javno u istoj niti (ili privatno, ako korisnik izabere). Bot je uvijek jasno označen kao AI.
+
+**Šta bot radi:**
+
+| Mogućnost | Primjer |
+|---|---|
+| Odgovara na pitanja o problemu | „@Zajedno koliko ljudi u Tuzli ima problem s visokim računom za struju?“ → broj, trend, mapa |
+| Sažima diskusiju | „@Zajedno sažmi ovu nit“ → glavne tačke, prijedlozi, otvorena pitanja |
+| Nalazi slične probleme i rješenja | „Ovaj problem je riješen u Zenici 2025. – evo inicijative i koordinatora“ |
+| Prava i procedure | „Kako da se žalim na račun?“ → koraci, nadležna institucija, rok, obrazac (iz provjerene baze znanja, sa izvorom) |
+| Pomaže u pisanju | Formulisanje problema, prijedloga, žalbe instituciji ili peticije |
+| Računa | Procjena troška, uštede, koliko po osobi treba za cilj inicijative |
+| Provjera činjenica | Daje kontekst uz tvrdnje, s linkovima na izvore; predlaže bilješku zajednice |
+| Pomoć oko platforme | „Kako da pokrenem glasanje?“, „Zašto moj prijedlog nije na glasanju?“ |
+| Prevodi i pojednostavljuje | Službeni dopis prevodi na jednostavan jezik |
+
+**Kako je napravljen:**
+
+- **LLM (Claude) s alatima:** bot ne „izmišlja“, nego poziva interne alate – pretraga problema, statistika grupe, status prijedloga, baza rješenja, baza znanja. Odgovor uvijek navodi **izvore** (linkove na probleme, dokumente, zakone).
+- **RAG nad provjerenom bazom znanja:** zakoni i propisi, procedure žalbi, kontakti institucija, prava pacijenata i socijalna prava, uspješna rješenja s platforme. Bazu održava urednički tim + stručnjaci.
+- **Usmjeravanje modela radi troška:** brz i jeftin model (npr. Claude Haiku) za jednostavna pitanja, klasifikaciju i moderaciju; jači model (npr. Claude Sonnet) za sažetke, pravna pitanja i pisanje. Keširanje čestih odgovora („kako se žalim na račun za struju“), dnevna kvota po korisniku.
+- **Asinhrona obrada:** spominjanje bota ide u red (queue), odgovor stiže za par sekundi i kao realtime poruka – vršno opterećenje ne ruši chat.
+- Zaseban servis `assistant` s vlastitim skaliranjem, mjerenjem troška po zahtjevu i mogućnošću isključivanja jednim prekidačem (feature flag).
+
+**Pravila i zaštita (obavezno):**
+
+- **Neutralnost:** bot nikad ne glasa, ne agituje za ili protiv prijedloga i ne utiče na rangiranje; kod spornih pitanja prikazuje obje strane.
+- **Privatnost:** bot vidi samo ono što vidi i korisnik koji ga je pozvao; nikad ne otkriva lične, zdravstvene ili socijalne podatke drugih; ništa ne pamti izvan niti.
+- **Zdravlje i pravo:** daje opšte informacije i upućuje na stručnjaka/instituciju – ne postavlja dijagnoze i ne zamjenjuje advokata; u hitnim slučajevima odmah daje brojeve hitnih službi.
+- **Kontrola kvaliteta:** ocjena odgovora 👍/👎, prijava pogrešnog odgovora, redovna ručna provjera uzorka, automatski testovi na skupu tipičnih pitanja prije svake nove verzije.
+- **Korisnik ima kontrolu:** može utišati bota u svojim nitima; admini grupe mogu podesiti da li bot smije sam ponuditi sažetak (npr. kad nit pređe 50 komentara).
+- Zaštita od zloupotrebe: filtriranje pokušaja manipulacije botom (prompt injection) iz sadržaja koji korisnici objavljuju, ograničenja broja poziva.
+
+## 7. Softverska arhitektura
+
+**Princip: modularni monolit za jezgro + izdvojeni servisi samo tamo gdje opterećenje to traži.** Za 1.000.000 korisnika računamo realno **100–200k dnevno aktivnih**, do **20–30k istovremenih** u vršnim satima (npr. kad stigne račun za struju ili tokom glasanja) i desetine miliona redova u tabelama podrške, komentara i glasova. Jezgro (profili, problemi, grupe, prijedlozi, organizacije) ostaje jedna dobro podijeljena aplikacija – brža za razvoj i pouzdanija. **Od početka kao zasebni, nezavisno skalabilni servisi:** chat/realtime, feed, notifikacije, plaćanja i AI asistent. Moduli komuniciraju preko događaja (event bus), pa se svaki dio može skalirati bez diranja ostatka.
 
 | Sloj | Izbor | Zašto |
 |---|---|---|
@@ -65,7 +152,7 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 | Fajlovi | S3-kompatibilan storage + CDN | Slike, dokumenti, s antivirus skeniranjem |
 | Autentikacija | Keycloak ili gotov servis (OIDC), 2FA | Ne pišemo sami sigurnosno kritičan kod |
 | Plaćanja | Lokalni procesor (npr. Monri/WSPay) + Stripe za inostranstvo | Kartice u BiH/regionu, dijaspora |
-| AI | LLM API za kategorizaciju, sažetke diskusija, moderaciju; embeddinzi u **pgvector** | Duplikati, preporuke, „slični problemi“ |
+| AI | Claude API (asistent @Zajedno, kategorizacija, sažeci, moderacija); embeddinzi u **pgvector**; govor-u-tekst za glasovne poruke | Bot, duplikati, preporuke, „slični problemi“, pristupačnost |
 | Infrastruktura | Docker, Kubernetes (ili managed PaaS na početku), Terraform, hosting u EU | Skaliranje, GDPR |
 | Observability | OpenTelemetry, Grafana/Prometheus, Sentry | Greške i performanse vidimo prije korisnika |
 
@@ -90,31 +177,31 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 - **Prikupljanje novca** za humanitarne svrhe je zakonski regulisano (dozvole, namjenski računi): u startu raditi preko verifikovanih partnerskih organizacija; platforma ne drži novac na svom računu bez pravnog savjeta. Obavezna pravna konsultacija prije Faze 3.
 - Zaštita od manipulacije glasanjem: verifikacija telefona/identiteta, detekcija botova i višestrukih naloga, rate limiting, revizorski trag svakog glasa.
 
-## 5. Faze razvoja
+## 8. Faze razvoja
 
 | Faza | Trajanje | Isporuka |
 |---|---|---|
 | **0 – Otkrivanje** | 4 sedmice | Intervjui s 30–50 budućih korisnika, finalna taksonomija problema, wireframe/prototip u Figmi, pravna analiza (podaci, donacije), dizajn sistem, arhitektura i CI/CD postavljeni. |
-| **1 – MVP** | 3 mjeseca | Registracija + upitnik („maska“), unos problema, „i ja imam ovaj problem“, automatske grupe po kategoriji i lokaciji, diskusije/komentari, osnovni feed s filterima, praćenje/utišavanje/blokiranje, mapa problema, osnovna moderacija, admin panel. **Pilot: 2–3 grada + okolna sela, 1.000–5.000 korisnika.** |
-| **2 – Zajedničko odlučivanje** | 2–3 mjeseca | Prijedlozi, podrška, prag 10%, glasanje, inicijative s zadacima i volonterima, organizacije (uloge, članstvo), chat u realnom vremenu, notifikacije, indeks „snage grupe“. |
-| **3 – Doprinosi i mobilne aplikacije** | 3 mjeseca | Uplate i obećanja, transparentni izvještaji, lista ugroženih uz partnerske organizacije, verifikacija identiteta, iOS/Android aplikacije. Javno lansiranje → prvih 100.000 korisnika. |
-| **4 – Skaliranje i inteligencija** | 6–12 mjeseci, kontinuirano | Rast prema **1.000.000 korisnika** u talasima (po regijama), proširenje infrastrukture (replike, particionisanje, više regiona), AI kategorizacija i detekcija duplikata, personalizovani feed (ML), sažeci diskusija, prijevodi, izvještaji za institucije i medije, javni API, zajedničke nabavke i biznis inicijative. |
+| **1 – MVP** | 3 mjeseca | Registracija + upitnik („maska“), unos problema, „i ja imam ovaj problem“, automatske grupe po kategoriji i lokaciji, diskusije/komentari, osnovni feed s filterima, praćenje/utišavanje/blokiranje, mapa problema, **kartica problema sa statusnom trakom i nadležnom institucijom**, tipovi komentara, osnovna moderacija, admin panel, **prva verzija bota @Zajedno** (pomoć oko platforme, slični problemi, sažetak niti). **Pilot: 2–3 grada + okolna sela, 1.000–5.000 korisnika.** |
+| **2 – Zajedničko odlučivanje** | 2–3 mjeseca | Prijedlozi, podrška, prag 10%, glasanje, inicijative s zadacima i volonterima, organizacije (uloge, članstvo), chat u realnom vremenu s tematskim sobama, notifikacije i pametni sažeci, indeks „snage grupe“, kartica rješenja s mapom argumenata i poređenjem, oznake stručnjaka, podsticaj prije objave, bot: prava i procedure (baza znanja), pomoć u pisanju prijedloga. |
+| **3 – Doprinosi i mobilne aplikacije** | 3 mjeseca | Uplate i obećanja, transparentni izvještaji, lista ugroženih uz partnerske organizacije, verifikacija identiteta, iOS/Android aplikacije, glasovne poruke s prepisom, SMS/Viber obavještenja, verifikovani nalozi institucija, baza „riješeno negdje drugo“. Javno lansiranje → prvih 100.000 korisnika. |
+| **4 – Skaliranje i inteligencija** | 6–12 mjeseci, kontinuirano | Rast prema **1.000.000 korisnika** u talasima (po regijama), proširenje infrastrukture (replike, particionisanje, više regiona), AI kategorizacija i detekcija duplikata, personalizovani feed (ML), bilješke zajednice, napredni bot (provjera činjenica, proračuni, proaktivni sažeci), prijevodi, uživo događaji s institucijama, izvještaji za institucije i medije, javni API, zajedničke nabavke i biznis inicijative. |
 
 Ukupno do javnog lansiranja: **~10–12 mjeseci**; do 1.000.000 korisnika: **~18–24 mjeseca**. Arhitektura je od prvog dana dizajnirana za puni obim, ali se infrastruktura plaća i širi postepeno, kako korisnici rastu. Svaka faza završava produkcijskim izdanjem – ništa se ne gradi „u ladicu“.
 
-## 6. Tim i način rada
+## 9. Tim i način rada
 
 - **Jezgro (Faze 0–2):** product owner, UX/UI dizajner, tech lead (arhitekta), 3 full-stack TypeScript developera, 1 QA/automatizacija, DevOps (pola radnog vremena), community manager/moderator.
-- **Faza 3+:** +2 mobilna developera, +2 backend, +1 DevOps/SRE (dežurstvo 24/7), pravnik, data analitičar/ML inženjer, sigurnosni inženjer.
+- **Faza 3+:** +2 mobilna developera, +2 backend, +1 DevOps/SRE (dežurstvo 24/7), pravnik, data analitičar/ML inženjer, AI inženjer (bot i baza znanja), urednik baze znanja, sigurnosni inženjer.
 - **Moderacija na 1M korisnika:** tim od 10–20 moderatora (dio volontera iz zajednice s ovlaštenjima), uz AI predfiltriranje koje rješava većinu jasnih slučajeva.
 - **Proces:** dvosedmični sprintovi, demo za pilot-zajednicu na kraju svakog sprinta, feature flagovi, trunk-based razvoj.
 - **Kvalitet:** code review za svaku izmjenu; automatski testovi (unit, integracioni, E2E s Playwrightom) u CI; staging okruženje; migracije baze verzionisane; load test na 1M korisnika i 30k istovremenih prije Faze 4 (i na 100k/5k prije javnog lansiranja); chaos testovi otpornosti; sigurnosni pentest prije Faze 3; WCAG pristupačnost (i za starije osobe na selu – veliki tekst, jednostavan tok, rad na slabom internetu).
 
-## 7. Mjere uspjeha (KPI)
+## 10. Mjere uspjeha (KPI)
 
-Broj registrovanih i aktivnih korisnika (DAU/MAU) · % korisnika koji su prijavili ili potvrdili problem · broj grupa sa ≥50 članova · prijedlozi koji su prešli prag od 10% · održana glasanja i izlaznost · pokrenute i **završene** inicijative · prikupljena sredstva i volonterski sati · vrijeme odgovora moderacije · zadržavanje korisnika nakon 30/90 dana.
+Vrijeme od prijave problema do prvog prijedloga rješenja · % problema s odgovorom nadležne institucije · % riješenih problema · udio komentara označenih kao korisni · % pozitivnih ocjena odgovora bota i trošak bota po aktivnom korisniku · broj registrovanih i aktivnih korisnika (DAU/MAU) · % korisnika koji su prijavili ili potvrdili problem · broj grupa sa ≥50 članova · prijedlozi koji su prešli prag od 10% · održana glasanja i izlaznost · pokrenute i **završene** inicijative · prikupljena sredstva i volonterski sati · vrijeme odgovora moderacije · zadržavanje korisnika nakon 30/90 dana.
 
-## 8. Glavni rizici i odgovor
+## 11. Glavni rizici i odgovor
 
 | Rizik | Odgovor |
 |---|---|
@@ -123,9 +210,11 @@ Broj registrovanih i aktivnih korisnika (DAU/MAU) · % korisnika koji su prijavi
 | Zloupotreba donacija | Novac samo preko verifikovanih organizacija, javni izvještaji, pledge model |
 | Curenje osjetljivih podataka | Privatnost po dizajnu, šifrovanje, minimalni podaci, redovni audit |
 | Politizacija i govor mržnje | Jasna pravila zajednice, brza moderacija, transparentan žalbeni postupak |
+| Bot daje pogrešan ili pristrasan odgovor | Odgovori samo uz izvore iz provjerene baze, neutralnost po pravilima, ocjene i ručna provjera, testni skup pitanja prije svake verzije |
+| Troškovi AI-ja rastu s korisnicima | Usmjeravanje na jeftiniji model, keš čestih odgovora, kvote, mjesečni budžet s automatskim upozorenjem |
 | Preširok obim | Strogo poštovanje faza; svaka nova ideja ide u backlog i prioritizuje se po KPI-jevima |
 
-## 9. Prvi koraci (naredne 2 sedmice)
+## 12. Prvi koraci (naredne 2 sedmice)
 
 1. Potvrditi viziju, ciljnu regiju pilota i budžet.
 2. Finalizirati prvu verziju taksonomije problema (oblasti i kategorije).
@@ -133,3 +222,4 @@ Broj registrovanih i aktivnih korisnika (DAU/MAU) · % korisnika koji su prijavi
 4. Angažovati UX dizajnera i tech leada; napraviti klikabilni prototip osnovnog toka (upitnik → problem → grupa → prijedlog).
 5. Postaviti repozitorij (monorepo: `apps/web`, `apps/api`, `packages/shared`), CI/CD i staging okruženje.
 6. Pravna konsultacija: zaštita ličnih podataka i pravila humanitarnog prikupljanja sredstava.
+7. Popisati 50 najčešćih pitanja korisnika i nadležne institucije po kategorijama – osnova baze znanja za bota @Zajedno.
