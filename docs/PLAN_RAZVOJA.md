@@ -1,6 +1,6 @@
 # Zajedno smo jači – koncept i plan razvoja platforme
 
-> Verzija 1.0 · oktobar 2026 · ciljni obim: 100.000 korisnika
+> Verzija 1.1 · oktobar 2026 · ciljni obim: 1.000.000 korisnika
 
 ## 1. Vizija u jednoj rečenici
 
@@ -50,7 +50,7 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 
 ## 4. Softverska arhitektura
 
-**Princip: modularni monolit, ne mikroservisi.** Za 100.000 korisnika (realno 10–20k dnevno aktivnih) jedna dobro podijeljena aplikacija je brža za razvoj, jeftinija i pouzdanija. Moduli imaju jasne granice (zasebne sheme/paketi), pa se pojedini (chat, feed, plaćanja) kasnije mogu izdvojiti ako zatreba.
+**Princip: modularni monolit za jezgro + izdvojeni servisi samo tamo gdje opterećenje to traži.** Za 1.000.000 korisnika računamo realno **100–200k dnevno aktivnih**, do **20–30k istovremenih** u vršnim satima (npr. kad stigne račun za struju ili tokom glasanja) i desetine miliona redova u tabelama podrške, komentara i glasova. Jezgro (profili, problemi, grupe, prijedlozi, organizacije) ostaje jedna dobro podijeljena aplikacija – brža za razvoj i pouzdanija. **Od početka kao zasebni, nezavisno skalabilni servisi:** chat/realtime, feed, notifikacije i plaćanja. Moduli komuniciraju preko događaja (event bus), pa se svaki dio može skalirati bez diranja ostatka.
 
 | Sloj | Izbor | Zašto |
 |---|---|---|
@@ -59,7 +59,9 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 | Backend | **NestJS (TypeScript)**, REST + OpenAPI, WebSocket | Jedan jezik u cijelom timu, modularnost ugrađena |
 | Baza | **PostgreSQL + PostGIS** | Relacioni model, geografski upiti (problemi u radijusu, po opštini) |
 | Keš / redovi | **Redis** + BullMQ | Feed keš, rate limiting, pozadinski poslovi (notifikacije, indeksi) |
-| Pretraga | **Meilisearch** (kasnije OpenSearch) | Pretraga problema, duplikati, tagovi |
+| Događaji | **Kafka** (ili managed ekvivalent) | Asinhrona komunikacija modula, feed, analitika, audit |
+| Pretraga | **OpenSearch** | Pretraga problema, duplikati, tagovi – skalira na milione dokumenata |
+| Analitika | **ClickHouse** | „Snaga grupe“, mape i izvještaji bez opterećenja glavne baze |
 | Fajlovi | S3-kompatibilan storage + CDN | Slike, dokumenti, s antivirus skeniranjem |
 | Autentikacija | Keycloak ili gotov servis (OIDC), 2FA | Ne pišemo sami sigurnosno kritičan kod |
 | Plaćanja | Lokalni procesor (npr. Monri/WSPay) + Stripe za inostranstvo | Kartice u BiH/regionu, dijaspora |
@@ -67,7 +69,17 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 | Infrastruktura | Docker, Kubernetes (ili managed PaaS na početku), Terraform, hosting u EU | Skaliranje, GDPR |
 | Observability | OpenTelemetry, Grafana/Prometheus, Sentry | Greške i performanse vidimo prije korisnika |
 
-**Feed:** u početku *fan-out on read* – upit nad grupama/praćenim + rangiranje (svježina, angažman, blizina, interesi), keširano u Redisu. Kad volumen naraste, prelazak na predizračunate feedove i ML rangiranje.
+**Feed:** hibridni model – za obične korisnike i grupe *fan-out on write* (objava se unaprijed upisuje u Redis feedove pratilaca), a za vrlo velike grupe i organizacije (desetine hiljada članova) *fan-out on read* uz keš. Rangiranje: svježina, angažman, blizina, interesi; u Fazi 4 ML model.
+
+**Skaliranje na 1.000.000 korisnika:**
+
+- **Baza:** PostgreSQL primarna + 2–3 read replike, PgBouncer za konekcije; particionisanje velikih tabela (`Support`, `Vote`, `Comment`, `Notification`, `AuditLog`) po vremenu/grupi; arhiviranje starih podataka.
+- **Brojači** (podrška, članovi, glasovi) se vode u Redisu i periodično upisuju u bazu – provjera praga od 10% je O(1), ne broji se cijela tabela.
+- **Glasanje:** glasovi idu u red (queue) i obrađuju se idempotentno – vršno opterećenje ne može izgubiti ni duplirati glas.
+- **Realtime:** WebSocket gateway horizontalno skaliran (Redis pub/sub ili NATS), cilj 30k+ istovremenih konekcija.
+- **Aplikacija:** stateless kontejneri iza load balancera, autoskaliranje u Kubernetesu; CDN za sav statički sadržaj i slike (automatsko smanjivanje slika).
+- **Otpornost:** rate limiting po korisniku i IP-u, zaštita od DDoS-a (WAF/CDN), backup s point-in-time oporavkom, cilj dostupnosti 99,9%.
+- **Troškovi:** procjena infrastrukture u punom obimu ~3.000–8.000 EUR mjesečno (zavisno od provajdera i obima medija).
 
 **Osnovni podaci (entiteti):** `User`, `Profile`, `Location` (hijerarhija + PostGIS geometrija), `Category` (stablo), `Problem`, `ProblemAffected` („i ja“), `Group`, `Membership`, `Post`, `Comment`, `Proposal`, `ProposalVersion`, `Support`, `Vote`, `Initiative`, `Contribution`, `VolunteerSignup`, `Organization`, `OrgMember`, `VulnerableCase`, `Follow`/`Mute`/`Block`, `Notification`, `Report`, `AuditLog`.
 
@@ -85,17 +97,18 @@ Pravila su parametri po grupi (prag, kvorum, trajanje), sa sigurnim podrazumijev
 | **0 – Otkrivanje** | 4 sedmice | Intervjui s 30–50 budućih korisnika, finalna taksonomija problema, wireframe/prototip u Figmi, pravna analiza (podaci, donacije), dizajn sistem, arhitektura i CI/CD postavljeni. |
 | **1 – MVP** | 3 mjeseca | Registracija + upitnik („maska“), unos problema, „i ja imam ovaj problem“, automatske grupe po kategoriji i lokaciji, diskusije/komentari, osnovni feed s filterima, praćenje/utišavanje/blokiranje, mapa problema, osnovna moderacija, admin panel. **Pilot: 2–3 grada + okolna sela, 1.000–5.000 korisnika.** |
 | **2 – Zajedničko odlučivanje** | 2–3 mjeseca | Prijedlozi, podrška, prag 10%, glasanje, inicijative s zadacima i volonterima, organizacije (uloge, članstvo), chat u realnom vremenu, notifikacije, indeks „snage grupe“. |
-| **3 – Doprinosi i mobilne aplikacije** | 3 mjeseca | Uplate i obećanja, transparentni izvještaji, lista ugroženih uz partnerske organizacije, verifikacija identiteta, iOS/Android aplikacije. Javno lansiranje → cilj 100.000 korisnika. |
-| **4 – Inteligencija i rast** | kontinuirano | AI kategorizacija i detekcija duplikata, personalizovani feed (ML), sažeci diskusija, prijevodi, izvještaji za institucije i medije, javni API, zajedničke nabavke i biznis inicijative. |
+| **3 – Doprinosi i mobilne aplikacije** | 3 mjeseca | Uplate i obećanja, transparentni izvještaji, lista ugroženih uz partnerske organizacije, verifikacija identiteta, iOS/Android aplikacije. Javno lansiranje → prvih 100.000 korisnika. |
+| **4 – Skaliranje i inteligencija** | 6–12 mjeseci, kontinuirano | Rast prema **1.000.000 korisnika** u talasima (po regijama), proširenje infrastrukture (replike, particionisanje, više regiona), AI kategorizacija i detekcija duplikata, personalizovani feed (ML), sažeci diskusija, prijevodi, izvještaji za institucije i medije, javni API, zajedničke nabavke i biznis inicijative. |
 
-Ukupno do javnog lansiranja: **~10–12 mjeseci**. Svaka faza završava produkcijskim izdanjem – ništa se ne gradi „u ladicu“.
+Ukupno do javnog lansiranja: **~10–12 mjeseci**; do 1.000.000 korisnika: **~18–24 mjeseca**. Arhitektura je od prvog dana dizajnirana za puni obim, ali se infrastruktura plaća i širi postepeno, kako korisnici rastu. Svaka faza završava produkcijskim izdanjem – ništa se ne gradi „u ladicu“.
 
 ## 6. Tim i način rada
 
 - **Jezgro (Faze 0–2):** product owner, UX/UI dizajner, tech lead (arhitekta), 3 full-stack TypeScript developera, 1 QA/automatizacija, DevOps (pola radnog vremena), community manager/moderator.
-- **Faza 3+:** +1 mobilni developer, +1 backend, pravnik (spoljni), data analitičar, više moderatora.
+- **Faza 3+:** +2 mobilna developera, +2 backend, +1 DevOps/SRE (dežurstvo 24/7), pravnik, data analitičar/ML inženjer, sigurnosni inženjer.
+- **Moderacija na 1M korisnika:** tim od 10–20 moderatora (dio volontera iz zajednice s ovlaštenjima), uz AI predfiltriranje koje rješava većinu jasnih slučajeva.
 - **Proces:** dvosedmični sprintovi, demo za pilot-zajednicu na kraju svakog sprinta, feature flagovi, trunk-based razvoj.
-- **Kvalitet:** code review za svaku izmjenu; automatski testovi (unit, integracioni, E2E s Playwrightom) u CI; staging okruženje; migracije baze verzionisane; load test na 100k korisnika i 2k istovremenih prije lansiranja; sigurnosni pentest prije Faze 3; WCAG pristupačnost (i za starije osobe na selu – veliki tekst, jednostavan tok, rad na slabom internetu).
+- **Kvalitet:** code review za svaku izmjenu; automatski testovi (unit, integracioni, E2E s Playwrightom) u CI; staging okruženje; migracije baze verzionisane; load test na 1M korisnika i 30k istovremenih prije Faze 4 (i na 100k/5k prije javnog lansiranja); chaos testovi otpornosti; sigurnosni pentest prije Faze 3; WCAG pristupačnost (i za starije osobe na selu – veliki tekst, jednostavan tok, rad na slabom internetu).
 
 ## 7. Mjere uspjeha (KPI)
 
