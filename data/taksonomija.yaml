@@ -1,0 +1,704 @@
+# Taksonomija problema – platforma "Zajedno smo jači"
+#
+# Izvor istine za kategorije problema (seed za bazu podataka).
+# Struktura: oblast -> kategorija -> problemi (podkategorije).
+# ID-jevi (slug) su trajni: nakon uvoza u bazu se NE mijenjaju, samo se dodaju novi
+# ili označavaju kao zastarjeli. Nazivi se smiju mijenjati.
+#
+# Čitljiva verzija: docs/TAKSONOMIJA_PROBLEMA.md (generiše se skriptom
+# scripts/generisi_taksonomiju.py – ne uređivati ručno).
+
+verzija: 1
+
+# Dimenzije koje se pridružuju svakom prijavljenom problemu, nezavisno od kategorije.
+# Grupisanje po njima omogućava ukrštene grupe (npr. "penzioneri sa visokim računom za struju").
+dimenzije:
+  geografski_nivoi:
+    mjesto: Mjesto / naselje / selo
+    mjesna-zajednica: Mjesna zajednica
+    opstina: Općina / opština / grad
+    kanton-regija: Kanton / regija
+    entitet: Entitet / distrikt
+    drzava: Država
+    dijaspora: Dijaspora (izvan zemlje)
+  tip_naselja:
+    grad: Grad
+    prigradsko: Prigradsko naselje
+    selo: Selo
+    planinsko-udaljeno: Planinsko / udaljeno naselje
+  pogodjene_populacije:
+    penzioneri: Penzioneri i starije osobe
+    porodice-djeca: Porodice s djecom
+    samohrani-roditelji: Samohrani roditelji
+    mladi: Mladi (15–30)
+    studenti: Studenti i učenici
+    osobe-s-invaliditetom: Osobe s invaliditetom
+    hronicni-bolesnici: Hronični bolesnici
+    nezaposleni: Nezaposleni
+    radnici: Zaposleni radnici
+    poljoprivrednici: Poljoprivrednici
+    mali-poduzetnici: Mali poduzetnici i obrtnici
+    povratnici-raseljeni: Povratnici i raseljena lica
+    manjine: Nacionalne manjine (uključujući Rome)
+    zene-zrtve-nasilja: Žrtve nasilja
+    dijaspora: Dijaspora
+    vlasnici-vozila: Vlasnici vozila
+    stanari-zgrada: Stanari zgrada
+    pacijenti: Pacijenti
+  ozbiljnost:
+    1: Smetnja – otežava svakodnevicu
+    2: Značajan trošak ili gubitak vremena
+    3: Ozbiljno pogađa kvalitet života ili prihode
+    4: Ugrožava zdravlje, sigurnost ili egzistenciju
+    5: Hitno – neposredna opasnost po život ili krov nad glavom
+  tipovi_rjesenja:
+    zagovaranje: Zagovaranje i pritisak na instituciju (peticija, zahtjev, sastanak)
+    pravna-pomoc: Pravna pomoć i kolektivna žalba / tužba
+    zajednicka-nabavka: Zajednička nabavka (energenti, materijal, usluge)
+    humanitarna-akcija: Humanitarna akcija (novac, stvari, hrana)
+    volonterska-akcija: Volonterska akcija (rad, čišćenje, popravke)
+    zajednicki-biznis: Zajednički biznis / zadruga
+    informisanje: Informisanje i edukacija
+    medijska-kampanja: Medijska kampanja
+    samoorganizacija: Samoorganizacija zajednice (dežurstva, prevoz, čuvanje)
+
+# Pravila automatskog grupisanja (koristi ih servis za grupe).
+grupisanje:
+  osnovna_grupa: "problem × općina"              # npr. "Struja – visok račun – Tuzla"
+  agregacija_navise: [kanton-regija, entitet, drzava]
+  minimalno_clanova_za_javnu_grupu: 10            # ispod toga grupa je vidljiva samo članovima (privatnost)
+  ukrstene_grupe: "problem × pogođena populacija × kanton-regija"
+  spajanje_slicnih: "AI predlaže spajanje kad je sličnost opisa > 0.85; odobrava moderator"
+
+oblasti:
+  - id: troskovi-zivota
+    naziv: Troškovi života i domaćinstva
+    ikona: "🛒"
+    kategorije:
+      - id: hrana-cijene
+        naziv: Hrana i osnovne namirnice
+        problemi:
+          visoke-cijene-namirnica: Visoke i rastuće cijene osnovnih namirnica
+          razlike-cijena-trgovine: Velike razlike u cijenama istih proizvoda među trgovinama
+          kvalitet-hrane: Loš kvalitet ili neispravna hrana
+          nedostupna-trgovina-selo: Nema trgovine ili je predaleko (selo)
+          posebna-ishrana: Skupa posebna ishrana (dijabetes, celijakija, alergije)
+      - id: dugovi-krediti
+        naziv: Dugovi, krediti i banke
+        problemi:
+          prezaduzenost: Prezaduženost i nemogućnost otplate
+          visoke-kamate: Visoke ili promjenjive kamate (CHF, EURIBOR)
+          bankarske-naknade: Visoke bankarske naknade
+          izvrsenja-ovrhe: Izvršenja / ovrhe na plaću, penziju ili račun
+          brzi-krediti-prevare: Brzi krediti i lihvarenje
+          zirant: Problemi žiranata
+      - id: telekom-racuni
+        naziv: Telekomunikacije i pretplate
+        problemi:
+          visok-racun-telekom: Visok ili netačan račun (mobitel, internet, TV)
+          ugovorna-obaveza: Nepoštene ugovorne obaveze i penali za raskid
+          neovlastene-usluge: Naplata neovlaštenih usluga (SMS, pretplate)
+      - id: osiguranje
+        naziv: Osiguranje
+        problemi:
+          odbijena-steta: Odbijena ili umanjena isplata štete
+          spora-isplata: Spora isplata osiguranja
+          skupe-police: Skupe police osiguranja
+      - id: porezi-takse
+        naziv: Porezi, takse i nameti
+        problemi:
+          rtv-taksa: RTV taksa i slični obavezni nameti
+          porez-na-imovinu: Porez na imovinu
+          komunalne-takse: Komunalne i administrativne takse
+
+  - id: energija
+    naziv: Energija
+    ikona: "⚡"
+    kategorije:
+      - id: struja
+        naziv: Struja
+        problemi:
+          visok-racun-struja: Visok ili nejasan račun za struju
+          nestanci-struje: Česti nestanci struje
+          nizak-napon: Nizak ili nestabilan napon (kvarovi uređaja)
+          prikljucak-struja: Skup ili spor novi priključak
+          brojilo-obracun: Sporno brojilo, procjena potrošnje, korekcije unazad
+          iskljucenje-struja: Isključenje zbog duga
+          solarni-prosumer: Prepreke za solarne panele i status kupca-proizvođača
+          stara-mreza: Dotrajala mreža, stubovi i kablovi
+      - id: grijanje
+        naziv: Grijanje
+        problemi:
+          daljinsko-grijanje-cijena: Visoka cijena daljinskog grijanja
+          daljinsko-grijanje-kvalitet: Slabo grijanje ili prekidi
+          naplata-iskljucenih: Naplata grijanja isključenim stanovima
+          ogrjev-cijena: Skupa drva, pelet i ugalj
+          ogrjev-dostupnost: Nestašica ili loš kvalitet ogrjeva
+          plin: Cijena i dostupnost plina
+      - id: gorivo
+        naziv: Gorivo
+        problemi:
+          cijena-goriva: Visoka cijena goriva
+          kvalitet-goriva: Sumnja u kvalitet goriva
+      - id: energetska-efikasnost
+        naziv: Energetska efikasnost
+        problemi:
+          losa-izolacija: Loša izolacija kuće ili zgrade
+          subvencije-ee: Nedostupne subvencije za izolaciju, stolariju, toplotne pumpe
+
+  - id: voda-kanalizacija
+    naziv: Voda i kanalizacija
+    ikona: "💧"
+    kategorije:
+      - id: vodosnabdijevanje
+        naziv: Vodosnabdijevanje
+        problemi:
+          redukcije-vode: Redukcije i nestašice vode
+          nema-vodovoda: Nema javnog vodovoda (seoski / lokalni vodovod)
+          kvalitet-vode: Nepitka ili zamućena voda
+          nizak-pritisak: Nizak pritisak vode
+          gubici-mreza: Dotrajala mreža i česti kvarovi
+      - id: voda-racuni
+        naziv: Računi za vodu
+        problemi:
+          visok-racun-voda: Visok ili netačan račun za vodu
+          zajednicko-brojilo: Zajedničko brojilo u zgradi – nepravedna raspodjela
+          prikljucak-voda: Skup priključak na vodovod
+      - id: kanalizacija
+        naziv: Kanalizacija i otpadne vode
+        problemi:
+          nema-kanalizacije: Nema kanalizacije
+          septicke-jame: Septičke jame i izlivanje
+          atmosferska-kanalizacija: Plavljenje ulica i podruma pri kiši
+          izlivanje-u-rijeke: Otpadne vode u rijekama i potocima
+
+  - id: komunalije
+    naziv: Komunalne usluge i lokalna infrastruktura
+    ikona: "🏘️"
+    kategorije:
+      - id: otpad
+        naziv: Otpad
+        problemi:
+          neredovan-odvoz: Neredovan odvoz smeća
+          divlje-deponije: Divlje deponije
+          nema-reciklaze: Nema reciklaže i odvojenog prikupljanja
+          kabasti-otpad: Nema odvoza kabastog otpada
+          cijena-odvoza: Visoka cijena odvoza smeća
+      - id: lokalni-putevi
+        naziv: Lokalni putevi i ulice
+        problemi:
+          rupe-asfalt: Rupe i oštećen asfalt
+          neasfaltiran-put: Neasfaltiran put do naselja
+          zimsko-odrzavanje: Loše zimsko održavanje (snijeg, led)
+          trotoari: Nema trotoara ili su neprohodni
+          prilaz-invalidi: Nepristupačnost za osobe s invaliditetom i kolica
+      - id: javni-prostor
+        naziv: Javni prostor
+        problemi:
+          javna-rasvjeta: Ne radi ili nema javne rasvjete
+          parkovi-igralista: Zapušteni parkovi i dječija igrališta
+          groblja: Održavanje groblja
+          javni-wc: Nema javnih toaleta
+      - id: zivotinje-lutalice
+        naziv: Životinje lutalice
+        problemi:
+          psi-lutalice: Psi lutalice i napadi
+          azili: Nema azila ili su prenapučeni
+          naknada-ugriz: Naknada štete za ugriz
+
+  - id: stanovanje
+    naziv: Stanovanje
+    ikona: "🏠"
+    kategorije:
+      - id: dostupnost-stanovanja
+        naziv: Dostupnost stanovanja
+        problemi:
+          visoke-kirije: Visoke kirije
+          cijene-stanova: Nedostupne cijene stanova
+          mladi-stan: Mladi ne mogu riješiti stambeno pitanje
+          socijalni-stanovi: Nedostatak socijalnih i neprofitnih stanova
+          beskucnistvo: Beskućništvo ili prijetnja deložacijom
+      - id: zgrade
+        naziv: Stambene zgrade
+        problemi:
+          upravitelj-zgrade: Loš rad upravitelja zgrade
+          lift: Neispravan lift
+          fasada-krov: Oštećena fasada, krov ili instalacije
+          zajednicki-troskovi: Sporovi oko zajedničkih troškova
+          komsijski-sporovi: Komšijski sporovi (buka, prostor)
+      - id: imovina
+        naziv: Imovinsko-pravni odnosi
+        problemi:
+          legalizacija: Legalizacija objekata
+          katastar-gruntovnica: Neusklađen katastar i zemljišne knjige
+          nasljedjivanje: Nasljeđivanje i ostavinski postupci
+          ruiniranje-objekti: Napušteni i opasni objekti u susjedstvu
+      - id: zakup
+        naziv: Zakupci i stanodavci
+        problemi:
+          neprijavljen-zakup: Zakup bez ugovora
+          povrat-depozita: Nevraćen depozit
+          nezakonito-iseljenje: Nezakonito iseljenje
+
+  - id: saobracaj-vozila
+    naziv: Saobraćaj i vozila
+    ikona: "🚗"
+    kategorije:
+      - id: kvarovi-modela
+        naziv: Kvarovi specifičnih modela vozila
+        napomena: Korisnik bira marku, model, godište i motor – grupa se pravi po modelu (npr. "Mjenjač DSG – VW Golf 7").
+        problemi:
+          fabricka-greska: Ponavljajući kvar / fabrička greška modela
+          opoziv-vozila: Opoziv (recall) koji se ne provodi kod nas
+          rezervni-dijelovi: Skupi ili nedostupni rezervni dijelovi
+          softver-vozila: Problemi sa softverom i elektronikom vozila
+          elektricna-vozila: Punjači i servis električnih vozila
+      - id: servisi-trgovina
+        naziv: Servisi i trgovina vozilima
+        problemi:
+          prevara-servis: Prevara ili loš rad servisa
+          vracena-kilometraza: Vraćena kilometraža i skriveni kvarovi kod kupovine
+          garancija-vozila: Odbijena garancija
+      - id: troskovi-vozila
+        naziv: Troškovi vozila
+        problemi:
+          registracija: Visoki troškovi registracije
+          tehnicki-pregled: Problemi na tehničkom pregledu
+          ao-osiguranje: Skupo obavezno osiguranje
+          carina-uvoz: Carina i uvoz vozila
+          ekoloske-takse: Ekološke takse i ograničenja za starija vozila
+      - id: javni-prevoz
+        naziv: Javni prevoz
+        problemi:
+          nema-linije: Nema autobuske linije (selo)
+          rijetki-polasci: Rijetki polasci i kašnjenja
+          cijena-karte: Skupe karte
+          prevoz-djaka: Prevoz učenika
+          prevoz-penzionera: Nema povlaštenog prevoza za penzionere i osobe s invaliditetom
+          dotrajala-vozila: Dotrajali autobusi, tramvaji, vozovi
+      - id: sigurnost-saobracaja
+        naziv: Sigurnost i organizacija saobraćaja
+        problemi:
+          opasna-dionica: Opasna dionica ili raskrsnica
+          nema-pjesackog: Nema pješačkog prelaza ili semafora kod škole
+          parking: Nedostatak parkinga
+          guzve: Saobraćajne gužve
+          kazne-radari: Sporne kazne i radari
+          biciklisticke-staze: Nema biciklističkih staza
+
+  - id: zdravlje
+    naziv: Zdravlje
+    ikona: "🩺"
+    kategorije:
+      - id: pristup-zdravstvu
+        naziv: Pristup zdravstvenoj zaštiti
+        problemi:
+          liste-cekanja: Duge liste čekanja (pregledi, operacije, dijagnostika)
+          nedostatak-ljekara: Nedostatak ljekara i specijalista
+          ambulanta-selo: Nema ambulante na selu
+          hitna-pomoc: Spora ili nedostupna hitna pomoć
+          nema-zdravstvenog: Nema zdravstvenog osiguranja
+          mito-zdravstvo: Traženje mita i "veze"
+          los-tretman: Loš odnos prema pacijentima
+      - id: lijekovi
+        naziv: Lijekovi i pomagala
+        problemi:
+          lijek-nije-na-listi: Lijek nije na listi esencijalnih lijekova
+          nestasica-lijeka: Nestašica lijeka
+          skupi-lijekovi: Visoka participacija i skupi lijekovi
+          ortopedska-pomagala: Nedostupna pomagala (kolica, slušni aparati, pumpe, senzori)
+      - id: bolesti
+        naziv: Bolesti i stanja
+        napomena: Korisnik bira dijagnozu iz šifrarnika (MKB-10) ili slobodno; podaci su posebno zaštićeni i javno se prikazuju samo agregirano.
+        problemi:
+          onkoloske: Onkološke bolesti (dijagnostika, terapija, putovanja na terapiju)
+          dijabetes: Dijabetes
+          kardiovaskularne: Kardiovaskularne bolesti
+          bubrezne-dijaliza: Bubrežne bolesti i dijaliza
+          rijetke-bolesti: Rijetke bolesti
+          autoimune: Autoimune bolesti
+          neuroloske: Neurološke bolesti (MS, Parkinson, epilepsija, demencija)
+          djecje-bolesti: Bolesti djece i razvojne poteškoće (autizam, kašnjenje u razvoju)
+          dugi-covid: Posljedice infekcija i dugi COVID
+      - id: mentalno-zdravlje
+        naziv: Mentalno zdravlje
+        problemi:
+          nedostupna-psihoterapija: Nedostupna ili skupa psihoterapija
+          depresija-anksioznost: Depresija i anksioznost
+          ovisnosti: Ovisnosti (alkohol, droga, kockanje)
+          ptsp: PTSP i posljedice rata
+          mentalno-mladi: Mentalno zdravlje djece i mladih
+      - id: lijecenje-inostranstvo
+        naziv: Liječenje u inostranstvu i skupi tretmani
+        problemi:
+          troskovi-inostranstvo: Troškovi liječenja u inostranstvu
+          odbijen-zahtjev-fond: Odbijen zahtjev fonda zdravstvenog osiguranja
+          humanitarno-lijecenje: Potrebna humanitarna pomoć za liječenje
+      - id: stomatologija
+        naziv: Stomatologija
+        problemi:
+          skupa-stomatologija: Skupe stomatološke usluge
+          djecja-stomatologija: Nedostupna dječija stomatologija
+      - id: njega-stari
+        naziv: Njega starijih i nemoćnih
+        problemi:
+          nema-doma-starih: Nema mjesta u domovima za starije
+          skupa-njega: Skupa kućna njega
+          palijativa: Nedostupna palijativna njega
+
+  - id: socijalna-zastita
+    naziv: Socijalna zaštita i ugroženost
+    ikona: "🤝"
+    kategorije:
+      - id: siromastvo
+        naziv: Siromaštvo
+        problemi:
+          nema-za-osnovno: Nema novca za hranu, lijekove ili račune
+          energetsko-siromastvo: Energetsko siromaštvo (ne može platiti grijanje / struju)
+          socijalna-pomoc: Odbijena ili premala socijalna pomoć
+          odjeca-obuca: Potrebna odjeća, obuća, školski pribor
+      - id: penzije
+        naziv: Penzije i penzioneri
+        problemi:
+          niske-penzije: Niske penzije
+          penzija-inostranstvo: Ostvarivanje penzije iz inostranstva
+          nedostaje-staz: Neuplaćeni doprinosi – nedostaje radni staž
+          usamljenost-starih: Usamljenost i izolacija starijih
+      - id: porodica-djeca
+        naziv: Porodica i djeca
+        problemi:
+          djecji-dodatak: Nizak ili neisplaćen dječiji dodatak
+          porodiljsko: Nejednake porodiljske naknade
+          alimentacija: Neplaćena alimentacija
+          samohrani: Samohrani roditelji bez podrške
+          hraniteljstvo: Hraniteljstvo i djeca bez roditeljskog staranja
+      - id: invaliditet
+        naziv: Osobe s invaliditetom
+        problemi:
+          prava-invalidi: Neostvarena prava i naknade
+          licni-asistent: Nema ličnog asistenta
+          zaposljavanje-invalidi: Nemogućnost zaposlenja
+          pristupacnost-objekata: Nepristupačni objekti i usluge
+          roditelj-njegovatelj: Status roditelja-njegovatelja
+      - id: nasilje
+        naziv: Nasilje i zaštita
+        problemi:
+          nasilje-u-porodici: Nasilje u porodici
+          sigurne-kuce: Nedostatak sigurnih kuća
+          zlostavljanje-starih: Zlostavljanje i iskorištavanje starijih
+          trgovina-ljudima: Trgovina ljudima i prisilni rad
+      - id: ugrozene-grupe
+        naziv: Posebno ugrožene grupe
+        problemi:
+          romi: Položaj Roma (dokumenti, stanovanje, škola)
+          beskucnici: Beskućnici
+          raseljeni-povratnici: Raseljena lica i povratnici
+          migranti: Migranti i izbjeglice
+          zrtve-rata: Civilne žrtve rata i porodice nestalih
+
+  - id: rad-zaposljavanje
+    naziv: Rad i zapošljavanje
+    ikona: "💼"
+    kategorije:
+      - id: zaposljavanje
+        naziv: Zapošljavanje
+        problemi:
+          nezaposlenost: Ne mogu naći posao
+          zaposljavanje-veze: Zapošljavanje preko "veze" i stranke
+          mladi-bez-iskustva: Mladi bez prvog posla i pripravništva
+          50-plus: Teško zapošljavanje osoba 50+
+          prekvalifikacija: Nedostupna prekvalifikacija
+      - id: prava-radnika
+        naziv: Prava radnika
+        problemi:
+          niske-plate: Niske plate
+          neisplacene-plate: Neisplaćene plate
+          neuplaceni-doprinosi: Neuplaćeni doprinosi
+          rad-na-crno: Rad na crno
+          prekovremeni: Neplaćen prekovremeni rad
+          mobing: Mobing i uznemiravanje
+          sigurnost-na-radu: Nesigurni uslovi rada
+          diskriminacija-rad: Diskriminacija (trudnice, godine, porijeklo)
+          sindikat: Onemogućavanje sindikalnog organizovanja
+      - id: odliv
+        naziv: Odlazak radne snage
+        problemi:
+          odliv-mozgova: Odlazak mladih i stručnjaka
+          strani-radnici: Prava stranih radnika
+          sezonski-rad: Sezonski rad u inostranstvu i prevare agencija
+
+  - id: obrazovanje
+    naziv: Obrazovanje i djeca
+    ikona: "🎓"
+    kategorije:
+      - id: predskolsko
+        naziv: Predškolsko
+        problemi:
+          nema-mjesta-vrtic: Nema mjesta u vrtiću
+          cijena-vrtica: Skup vrtić
+          nema-vrtica-selo: Nema vrtića u naselju
+      - id: skole
+        naziv: Osnovne i srednje škole
+        problemi:
+          uslovi-skola: Loši uslovi u školi (grijanje, toaleti, oprema)
+          udzbenici: Skupi udžbenici i česte promjene
+          vrsnjacko-nasilje: Vršnjačko nasilje
+          sigurnost-skole: Sigurnost oko škole
+          zatvaranje-skola: Zatvaranje područnih škola
+          kvalitet-nastave: Zastarjeli programi i kvalitet nastave
+          djeca-posebne-potrebe: Nema podrške za djecu s posebnim potrebama (asistenti)
+          dvije-skole-pod-krovom: Segregacija i podijeljene škole
+      - id: visoko-obrazovanje
+        naziv: Visoko obrazovanje
+        problemi:
+          skolarine: Visoke školarine
+          studentski-smjestaj: Nedostatak studentskog smještaja
+          stipendije: Nedostupne stipendije
+          priznavanje-diploma: Priznavanje diploma
+      - id: djeca-slobodno-vrijeme
+        naziv: Djeca i mladi – slobodno vrijeme
+        problemi:
+          nema-sadrzaja-mladi: Nema sadržaja za djecu i mlade
+          sportski-tereni: Nema sportskih terena i dvorana
+          ekrani-ovisnost: Ovisnost o ekranima i online rizici
+
+  - id: poljoprivreda-selo
+    naziv: Poljoprivreda i selo
+    ikona: "🌾"
+    kategorije:
+      - id: proizvodnja
+        naziv: Proizvodnja
+        problemi:
+          otkup-cijena: Niska otkupna cijena i neisplaćen otkup
+          plasman: Nema gdje prodati proizvode
+          poticaji: Kasni ili nedostupni poticaji
+          inputi-cijena: Skupi đubrivo, sjeme, stočna hrana, gorivo
+          mehanizacija: Zastarjela ili nedostupna mehanizacija
+          navodnjavanje: Nema sistema navodnjavanja
+          nelojalan-uvoz: Nelojalna konkurencija uvoza
+      - id: steta
+        naziv: Štete
+        problemi:
+          steta-nepogode: Štete od grada, mraza, suše, poplava
+          steta-divljac: Štete od divljači
+          bolesti-stoke: Bolesti životinja i veterinarska služba
+          osiguranje-usjeva: Nedostupno osiguranje usjeva i stoke
+      - id: zemljiste
+        naziv: Zemljište
+        problemi:
+          neuredjeno-vlasnistvo: Neuređeno vlasništvo nad zemljištem
+          zakup-drzavnog: Zakup državnog zemljišta
+          minirano-zemljiste: Minirano zemljište
+      - id: zivot-na-selu
+        naziv: Život na selu
+        problemi:
+          odumiranje-sela: Odumiranje sela i odlazak mladih
+          udaljenost-usluga: Udaljenost od pošte, banke, ambulante, škole
+          stari-sami: Stari ljudi sami na selu
+
+  - id: poduzetnistvo
+    naziv: Poduzetništvo i lokalna ekonomija
+    ikona: "🏭"
+    kategorije:
+      - id: poslovno-okruzenje
+        naziv: Poslovno okruženje
+        problemi:
+          birokratija-firma: Spora i skupa registracija i dozvole
+          parafiskalni-nameti: Parafiskalni nameti
+          porezno-opterecenje: Visoko opterećenje rada
+          kasna-placanja: Kasna plaćanja i nenaplaćena potraživanja
+          pristup-kreditima: Nedostupni krediti i garancije
+          inspekcije: Neujednačene i selektivne inspekcije
+          siva-ekonomija: Nelojalna konkurencija sive ekonomije
+          javne-nabavke: Netransparentne javne nabavke
+      - id: lokalni-razvoj
+        naziv: Lokalni razvoj
+        problemi:
+          nema-investicija: Nema investicija i radnih mjesta
+          zatvorene-fabrike: Zatvorene fabrike i neriješena privatizacija
+          turizam: Neiskorišten turistički potencijal
+          zadruge: Prepreke za osnivanje zadruga i udruženja
+      - id: digitalna-ekonomija
+        naziv: Digitalna ekonomija
+        problemi:
+          online-placanja: Ograničena online plaćanja i primanja iz inostranstva
+          rad-od-kuce: Status freelancera i rada na daljinu
+
+  - id: okolis
+    naziv: Okoliš i klima
+    ikona: "🌳"
+    kategorije:
+      - id: zrak
+        naziv: Zrak
+        problemi:
+          zagadjen-zrak: Zagađen zrak (smog)
+          industrijsko-zagadjenje: Zagađenje iz fabrika i termoelektrana
+          paljenje-otpada: Paljenje otpada i guma
+      - id: vode-priroda
+        naziv: Vode i priroda
+        problemi:
+          male-hidroelektrane: Male hidroelektrane i uništavanje rijeka
+          zagadjene-rijeke: Zagađene rijeke i jezera
+          sjeca-suma: Nekontrolisana sječa šuma
+          sljunak-pijesak: Nelegalna eksploatacija šljunka i kamena
+          rudnici: Novi rudnici i štete po okoliš
+      - id: buka-svjetlo
+        naziv: Buka i svjetlosno zagađenje
+        problemi:
+          buka: Buka (ugostiteljski objekti, saobraćaj, industrija)
+      - id: urbanizam
+        naziv: Urbanizam i zelene površine
+        problemi:
+          prekomjerna-gradnja: Prekomjerna gradnja i gubitak zelenih površina
+          nelegalna-gradnja: Nelegalna gradnja
+          drvece: Sječa drveća u gradu
+
+  - id: nepogode-sigurnost
+    naziv: Prirodne nepogode i krizne situacije
+    ikona: "🚨"
+    kategorije:
+      - id: nepogode
+        naziv: Nepogode
+        problemi:
+          poplave: Poplave i nezaštićena korita rijeka
+          klizista: Klizišta
+          pozari: Požari
+          zemljotres: Zemljotres i nesigurni objekti
+          susa-toplotni-talas: Suša i toplotni talasi
+          snijeg-izolacija: Odsječenost naselja zbog snijega
+      - id: zastita-spasavanje
+        naziv: Zaštita i spašavanje
+        problemi:
+          mine: Minska polja i neeksplodirana sredstva
+          vatrogasci: Nedostatak vatrogasne opreme i jedinica
+          sistem-uzbunjivanja: Nema sistema ranog upozorenja
+          naknada-steta: Spora naknada štete nakon nepogode
+
+  - id: javna-sigurnost
+    naziv: Javna sigurnost
+    ikona: "🛡️"
+    kategorije:
+      - id: kriminal
+        naziv: Kriminal
+        problemi:
+          kradje-provale: Krađe i provale
+          droga: Prodaja droge
+          nasilje-ulica: Nasilje na ulici
+          maloljetnicka-delinkvencija: Maloljetnička delinkvencija
+      - id: online-sigurnost
+        naziv: Online sigurnost
+        problemi:
+          online-prevare: Online prevare i krađa podataka
+          lazne-investicije: Lažne investicije i kripto prevare
+          zloupotreba-fotografija: Zloupotreba fotografija i ucjene
+          govor-mrznje-online: Govor mržnje i prijetnje na internetu
+      - id: rad-policije
+        naziv: Rad policije i pravosuđa
+        problemi:
+          spora-reakcija: Spora reakcija policije
+          nekaznjivost: Nekažnjivost i neprocesuirani slučajevi
+
+  - id: prava-potrosaca
+    naziv: Prava potrošača
+    ikona: "🧾"
+    kategorije:
+      - id: kupovina
+        naziv: Kupovina i usluge
+        problemi:
+          reklamacija-odbijena: Odbijena reklamacija ili garancija
+          online-kupovina: Problemi s online kupovinom i dostavom
+          prevara-trgovac: Prevara trgovca ili zanatlije
+          vaga-cijena: Netačna vaga ili cijena na kasi
+          agencije-putovanja: Turističke agencije i otkazana putovanja
+      - id: javna-preduzeca
+        naziv: Javna preduzeća
+        problemi:
+          monopol: Monopolski položaj i nemogućnost izbora dobavljača
+          los-odnos-korisnici: Loš odnos prema korisnicima i spori odgovori na žalbe
+
+  - id: uprava-pravosudje
+    naziv: Uprava, pravosuđe i dokumenti
+    ikona: "⚖️"
+    kategorije:
+      - id: administracija
+        naziv: Administracija
+        problemi:
+          spori-dokumenti: Spori lični dokumenti, pasoši, izvodi
+          salteri: Redovi i šalteri – nema e-usluga
+          razlicita-pravila: Različita pravila između entiteta / kantona / općina
+          pristup-informacijama: Uskraćen pristup informacijama
+      - id: pravosudje
+        naziv: Pravosuđe
+        problemi:
+          spori-sudovi: Spori sudski postupci
+          besplatna-pravna-pomoc: Nedostupna besplatna pravna pomoć
+          neizvrsene-presude: Neizvršene presude (posebno protiv države)
+      - id: korupcija
+        naziv: Korupcija
+        problemi:
+          mito: Traženje mita
+          nepotizam: Nepotizam i stranačko zapošljavanje
+          zloupotreba-sredstava: Zloupotreba javnih sredstava
+          zastita-uzbunjivaca: Nezaštićeni uzbunjivači
+
+  - id: digitalna-infrastruktura
+    naziv: Internet i digitalna infrastruktura
+    ikona: "📶"
+    kategorije:
+      - id: povezanost
+        naziv: Povezanost
+        problemi:
+          nema-interneta: Nema brzog interneta (selo)
+          slab-signal: Slab mobilni signal
+          spor-internet: Internet sporiji od ugovorenog
+      - id: digitalna-ukljucenost
+        naziv: Digitalna uključenost
+        problemi:
+          digitalna-pismenost: Starije osobe ne znaju koristiti digitalne usluge
+          nema-uredjaja: Djeca nemaju računar za školu
+          e-uprava: Nema digitalnog potpisa i e-uprave
+
+  - id: migracije-dijaspora
+    naziv: Iseljavanje, dijaspora i povratak
+    ikona: "✈️"
+    kategorije:
+      - id: dijaspora
+        naziv: Dijaspora
+        problemi:
+          dokumenti-dijaspora: Dokumenti i usluge za dijasporu
+          glasanje-dijaspora: Glasanje iz inostranstva
+          investiranje-dijaspora: Prepreke za ulaganje dijaspore
+          dvojno-osiguranje: Dvojno zdravstveno i penzijsko osiguranje
+      - id: povratak
+        naziv: Povratak
+        problemi:
+          povratak-uslovi: Uslovi za povratak (posao, stan, škola za djecu)
+          nostrifikacija: Priznavanje stečenih kvalifikacija
+      - id: iseljavanje
+        naziv: Iseljavanje
+        problemi:
+          prazna-naselja: Prazna naselja i zgrade
+          porodice-razdvojene: Razdvojene porodice i djeca bez roditelja kod kuće
+
+  - id: zajednica-kultura
+    naziv: Zajednica, kultura i sport
+    ikona: "🎭"
+    kategorije:
+      - id: mjesna-zajednica
+        naziv: Mjesna zajednica
+        problemi:
+          neaktivna-mz: Neaktivna mjesna zajednica
+          nema-doma-kulture: Nema doma kulture ili prostora za okupljanje
+          ucesce-gradjana: Građani ne učestvuju u odlukama (budžet, planovi)
+      - id: kultura-sport
+        naziv: Kultura i sport
+        problemi:
+          nema-kulturnih-sadrzaja: Nema kulturnih sadržaja
+          biblioteke: Zatvorene biblioteke
+          sportski-klubovi: Klubovi bez podrške
+      - id: suzivot
+        naziv: Suživot i ljudska prava
+        problemi:
+          diskriminacija: Diskriminacija (nacionalna, vjerska, spolna, invaliditet)
+          govor-mrznje: Govor mržnje u zajednici
+          ravnopravnost-spolova: Neravnopravnost spolova

@@ -18,7 +18,7 @@ Problem  →  Grupa (isti problem + lokacija)  →  Diskusija  →  Prijedlog
 | Modul | Šta radi |
 |---|---|
 | **Profil („maska“)** | Javni pseudonim + privatni identitet. Obavezan uvodni upitnik: lokacija (država → entitet/kanton → opština → mjesto, grad/selo), domaćinstvo, zanimanje/sektor, interesi i problemi koje već ima. Nivoi verifikacije: e-mail → telefon → lična karta/banka (za glasanje, prikupljanje novca). |
-| **Taksonomija problema** | Hijerarhija: *Oblast* (Troškovi domaćinstva, Komunalije, Saobraćaj i vozila, Zdravlje, Socijalna ugroženost, Rad i zapošljavanje, Obrazovanje, Okoliš…) → *Kategorija* (npr. Struja) → *Podkategorija/tag* (npr. „visok račun“, „česti nestanci“, „model auta X – kvar mjenjača“). Korisnici predlažu nove tagove, moderatori ih odobravaju. |
+| **Taksonomija problema** | Hijerarhija: *Oblast* (Troškovi domaćinstva, Komunalije, Saobraćaj i vozila, Zdravlje, Socijalna ugroženost, Rad i zapošljavanje, Obrazovanje, Okoliš…) → *Kategorija* (npr. Struja) → *Podkategorija/tag* (npr. „visok račun“, „česti nestanci“, „model auta X – kvar mjenjača“). Korisnici predlažu nove tagove, moderatori ih odobravaju. **Početna lista: 20 oblasti, 74 kategorije, 308 vrsta problema** – vidi [Taksonomija problema](TAKSONOMIJA_PROBLEMA.md) (izvor za uvoz u bazu: [`data/taksonomija.yaml`](../data/taksonomija.yaml)). |
 | **Problem** | Opis, kategorija, lokacija, ozbiljnost (1–5), troškovi (KM/mjesec), slike/dokumenti, vidljivost (javno / samo grupa / anonimno). Dugme **„I ja imam ovaj problem“** – glavni signal za grupisanje. Detekcija duplikata pri unosu. |
 | **Grupe** | Automatske (kategorija × geografski nivo, npr. „Struja – visok račun – Tuzla“) i ručne (koje osnivaju korisnici). Svaka grupa ima zid, diskusije, chat, prijedloge, statistiku i mapu. |
 | **Inicijative** | Tipovi: *Rješenje problema*, *Humanitarna*, *Razvojna/biznis* (zadruga, zajednička nabavka, firma), *Peticija/zagovaranje*. Imaju ciljeve, budžet, zadatke, volontere, transparentan izvještaj o trošenju. |
@@ -181,7 +181,7 @@ Bot koji radi kao bot na X-u: korisnik u bilo kojem komentaru ili chatu napiše 
 
 | Faza | Trajanje | Isporuka |
 |---|---|---|
-| **0 – Otkrivanje** | 4 sedmice | Intervjui s 30–50 budućih korisnika, finalna taksonomija problema, wireframe/prototip u Figmi, pravna analiza (podaci, donacije), dizajn sistem, arhitektura i CI/CD postavljeni. |
+| **0 – Otkrivanje** | 4 sedmice | Intervjui s 30–50 budućih korisnika, provjera i dorada početne taksonomije problema s korisnicima, wireframe/prototip u Figmi, pravna analiza (podaci, donacije), dizajn sistem, arhitektura i CI/CD postavljeni. |
 | **1 – MVP** | 3 mjeseca | Registracija + upitnik („maska“), unos problema, „i ja imam ovaj problem“, automatske grupe po kategoriji i lokaciji, diskusije/komentari, osnovni feed s filterima, praćenje/utišavanje/blokiranje, mapa problema, **kartica problema sa statusnom trakom i nadležnom institucijom**, tipovi komentara, osnovna moderacija, admin panel, **prva verzija bota @Zajedno** (pomoć oko platforme, slični problemi, sažetak niti). **Pilot: 2–3 grada + okolna sela, 1.000–5.000 korisnika.** |
 | **2 – Zajedničko odlučivanje** | 2–3 mjeseca | Prijedlozi, podrška, prag 10%, glasanje, inicijative s zadacima i volonterima, organizacije (uloge, članstvo), chat u realnom vremenu s tematskim sobama, notifikacije i pametni sažeci, indeks „snage grupe“, kartica rješenja s mapom argumenata i poređenjem, oznake stručnjaka, podsticaj prije objave, bot: prava i procedure (baza znanja), pomoć u pisanju prijedloga. |
 | **3 – Doprinosi i mobilne aplikacije** | 3 mjeseca | Uplate i obećanja, transparentni izvještaji, lista ugroženih uz partnerske organizacije, verifikacija identiteta, iOS/Android aplikacije, glasovne poruke s prepisom, SMS/Viber obavještenja, verifikovani nalozi institucija, baza „riješeno negdje drugo“. Javno lansiranje → prvih 100.000 korisnika. |
@@ -217,7 +217,7 @@ Vrijeme od prijave problema do prvog prijedloga rješenja · % problema s odgovo
 ## 12. Prvi koraci (naredne 2 sedmice)
 
 1. Potvrditi viziju, ciljnu regiju pilota i budžet.
-2. Finalizirati prvu verziju taksonomije problema (oblasti i kategorije).
+2. Pregledati početnu taksonomiju problema ([TAKSONOMIJA_PROBLEMA.md](TAKSONOMIJA_PROBLEMA.md)) s pilot-zajednicom i stručnjacima, dopuniti nadležne institucije po kategorijama.
 3. Odabrati 2–3 pilot lokacije i partnerske organizacije.
 4. Angažovati UX dizajnera i tech leada; napraviti klikabilni prototip osnovnog toka (upitnik → problem → grupa → prijedlog).
 5. Postaviti repozitorij (monorepo: `apps/web`, `apps/api`, `packages/shared`), CI/CD i staging okruženje.
