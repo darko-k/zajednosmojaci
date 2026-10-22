@@ -2,7 +2,7 @@
 
 > Generisano iz [`data/taksonomija.yaml`](../data/taksonomija.yaml) skriptom `scripts/generisi_taksonomiju.py` – ne uređivati ručno.
 
-**20 oblasti · 74 kategorija · 308 vrsta problema** – početna lista koja se uvozi u platformu prvog dana. Korisnici predlažu nove probleme, moderatori ih odobravaju i dodaju u YAML.
+**20 oblasti · 74 kategorija · 308 vrsta problema** – početna lista koja se uvozi u platformu prvog dana. Korisnici predlažu nove probleme, moderatori ih odobravaju i dodaju u YAML. Zajednička biznis rješenja za ove probleme: [Biznis prilike](BIZNIS_PRILIKE.md).
 
 ## Kako se problemi grupišu
 

@@ -1,0 +1,804 @@
+# Katalog zajedničkih biznis prilika – platforma "Zajedno smo jači"
+#
+# Biznis slučajevi koji postaju mogući (ili isplativi) tek kad se udruži veliki broj ljudi.
+# Svaka prilika je vezana na probleme iz data/taksonomija.yaml (polje `rjesava`),
+# pa platforma ljudima koji imaju taj problem automatski predlaže biznis rješenje.
+#
+# ID-jevi su trajni (kao u taksonomiji). Čitljiva verzija: docs/BIZNIS_PRILIKE.md
+# (generiše se skriptom scripts/generisi_taksonomiju.py – ne uređivati ručno).
+
+verzija: 1
+
+dimenzije:
+  modeli:
+    zajednicka-nabavka:
+      naziv: Zajednička nabavka
+      opis: Grupa naruči veću količinu i ispregovara nižu cijenu; nema zajedničke firme.
+      pravni_oblik: Udruženje ili organizacija na platformi + ugovor s dobavljačem
+    kolektivno-pregovaranje:
+      naziv: Kolektivno pregovaranje
+      opis: Hiljade korisnika istovremeno traže bolje uslove (banka, osiguranje, telekom) i prelaze kod onoga ko ih ponudi.
+      pravni_oblik: Udruženje potrošača / punomoć preko platforme
+    zadruga:
+      naziv: Zadruga
+      opis: Članovi zajedno posjeduju i vode posao; jedan član – jedan glas; dobit se dijeli prema učešću.
+      pravni_oblik: Zadruga (poljoprivredna, stambena, uslužna, radnička)
+    energetska-zajednica:
+      naziv: Energetska zajednica
+      opis: Građani zajedno proizvode, dijele i prodaju energiju iz obnovljivih izvora.
+      pravni_oblik: Energetska zajednica građana / zadruga (prema zakonima o OIE)
+    drustveno-preduzece:
+      naziv: Društveno preduzeće
+      opis: Firma čija je primarna svrha društveni uticaj (zapošljavanje ugroženih, usluge zajednici); dobit se reinvestira.
+      pravni_oblik: d.o.o. / zadruga / udruženje s privrednom djelatnošću
+    zajednicka-firma:
+      naziv: Zajednička firma (suvlasništvo)
+      opis: Više ulagača osniva ili otkupljuje firmu; udjeli i dividende prema ulogu.
+      pravni_oblik: d.o.o. ili d.d. (uz pravila o javnoj ponudi vrijednosnih papira)
+    uzajamni-fond:
+      naziv: Fond uzajamne pomoći
+      opis: Članovi redovno uplaćuju mali iznos u zajednički fond koji pokriva rizik člana kad se desi (bolest, šteta, smrt).
+      pravni_oblik: Udruženje / fondacija (osiguranje i štednja su regulisani – obavezna pravna provjera)
+    platforma-razmjene:
+      naziv: Platforma razmjene i dijeljenja
+      opis: Ljudi dijele ili iznajmljuju resurse koje imaju (mašine, vozila, prostor, znanje).
+      pravni_oblik: Funkcionalnost platforme + d.o.o. ili zadruga koja održava uslugu
+    pretplata-proizvodjac:
+      naziv: Pretplata direktno kod proizvođača
+      opis: Potrošači unaprijed plate sezonu proizvodnje (povrće, meso, mlijeko) – proizvođač ima sigurnu prodaju, kupac nižu cijenu.
+      pravni_oblik: Ugovor proizvođač–kupac preko platforme (model CSA)
+    javno-privatno-gradjansko:
+      naziv: Partnerstvo s općinom
+      opis: Građani ulažu novac ili rad, općina daje prostor, krov ili sufinansiranje (npr. solarni krovovi, vrtić).
+      pravni_oblik: Ugovor općine sa zadrugom / udruženjem
+  ulog:
+    bez-uloga: Bez novčanog uloga (samo potpis / prijava)
+    mali: Do 100 KM po osobi
+    srednji: 100–1.000 KM po osobi
+    veliki: 1.000–10.000 KM po osobi
+    investicioni: Više od 10.000 KM po osobi / ulagaču
+  povrat:
+    usteda: Ušteda na troškovima
+    prihod: Novi prihod / posao
+    dividenda: Udio u dobiti
+    usluga: Usluga koja do sada nije postojala
+    sigurnost: Sigurnost (pokriven rizik)
+    drustveni-uticaj: Društveni uticaj
+  rizik:
+    nizak: Nizak – mali ulog, brzo vidljiv rezultat
+    srednji: Srednji – potreban biznis plan i iskusan vođa
+    visok: Visok – veća investicija, tržišni i regulatorni rizik
+  skala:
+    lokalna: Lokalna (mjesto / općina)
+    regionalna: Regionalna (kanton / regija)
+    nacionalna: Nacionalna
+    dijaspora: Uključuje dijasporu
+
+# Kako biznis inicijativa prolazi kroz platformu (dopunjuje pravila iz PLAN_RAZVOJA.md, pogl. 3).
+zivotni_ciklus:
+  - naziv: Ideja
+    opis: Korisnik ili AI asistent predloži priliku iz kataloga za grupu s problemom koji ona rješava.
+  - naziv: Iskazivanje interesa
+    opis: Članovi bez obaveze kažu „učestvovao bih“ i okvirni ulog – vidi se stvarna veličina potražnje.
+  - naziv: Minimalna masa
+    opis: Kad se dostigne `min_ucesnika`, otvara se izrada biznis plana (šablon + pomoć bota @Zajedno + mentor).
+  - naziv: Biznis plan i glasanje
+    opis: Plan sa troškovima, rizicima i povratom ide na glasanje zainteresovanih (prag i kvorum kao za prijedloge).
+  - naziv: Obavezujuće obećanje
+    opis: Učesnici potpisuju obećanje uloga; novac se naplaćuje tek kad se skupi cijeli iznos (sve-ili-ništa), preko namjenskog računa partnera.
+  - naziv: Osnivanje
+    opis: Registracija pravnog lica (zadruga, d.o.o., udruženje), izbor uprave, otvaranje računa.
+  - naziv: Rad i izvještavanje
+    opis: Javni mjesečni izvještaji, rezultati, ušteda / dobit po članu; skupština članova na platformi.
+
+grupisanje:
+  osnovna_grupa: "prilika × kanton-regija"     # npr. "Solarna zadruga – Hercegovačko-neretvanski kanton"
+  preporuka_po_problemu: "Članovima grupe s problemom iz `rjesava` platforma prikazuje priliku na kartici problema i u feedu."
+  ukrstene_grupe: "prilika × model × skala – npr. sve energetske zajednice u državi razmjenjuju iskustva"
+  dijaspora: "Prilike sa skalom 'dijaspora' su vidljive i članovima izvan zemlje, uz mogućnost investiranja."
+
+sektori:
+  - id: domacinstvo-nabavka
+    naziv: Zajednička nabavka za domaćinstvo
+    ikona: "🛒"
+    prilike:
+      - id: grupna-nabavka-ogrjeva
+        naziv: Grupna nabavka ogrjeva (drva, pelet, briket)
+        opis: Narudžba direktno od šumarija i proizvođača u ljeto, zajednički prevoz, kontrola kvaliteta i vlage.
+        model: zajednicka-nabavka
+        rjesava: [ogrjev-cijena, ogrjev-dostupnost, energetsko-siromastvo]
+        min_ucesnika: 50
+        ulog: srednji
+        povrat: [usteda]
+        rizik: nizak
+        skala: lokalna
+      - id: hrana-direktno-od-proizvodjaca
+        naziv: Hrana direktno od proizvođača
+        opis: Sedmične zajedničke narudžbe mesa, mlijeka, voća i povrća od lokalnih proizvođača, s punktovima za preuzimanje.
+        model: zajednicka-nabavka
+        rjesava: [visoke-cijene-namirnica, kvalitet-hrane, plasman, otkup-cijena]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [usteda, prihod]
+        rizik: nizak
+        skala: regionalna
+      - id: zadruzna-trgovina
+        naziv: Zadružna trgovina / potrošačka zadruga
+        opis: Prodavnica u vlasništvu kupaca – niže marže, lokalni proizvodi, prisutna i u selima bez trgovine.
+        model: zadruga
+        rjesava: [visoke-cijene-namirnica, razlike-cijena-trgovine, nedostupna-trgovina-selo]
+        min_ucesnika: 300
+        ulog: srednji
+        povrat: [usteda, dividenda, usluga]
+        rizik: srednji
+        skala: lokalna
+      - id: grupna-nabavka-posebne-ishrane
+        naziv: Grupna nabavka posebne ishrane
+        opis: Bezglutenski proizvodi, hrana za dijabetičare i alergičare naručena u većim količinama po nižoj cijeni.
+        model: zajednicka-nabavka
+        rjesava: [posebna-ishrana, dijabetes]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [usteda]
+        rizik: nizak
+        skala: nacionalna
+      - id: skolski-paket
+        naziv: Školski paket i razmjena udžbenika
+        opis: Zajednička nabavka pribora i razmjena / otkup korištenih udžbenika na nivou škole ili općine.
+        model: platforma-razmjene
+        rjesava: [udzbenici, odjeca-obuca]
+        min_ucesnika: 50
+        ulog: mali
+        povrat: [usteda]
+        rizik: nizak
+        skala: lokalna
+
+  - id: finansije-osiguranje
+    naziv: Finansije i osiguranje
+    ikona: "🏦"
+    prilike:
+      - id: kolektivno-osiguranje
+        naziv: Kolektivno osiguranje (auto, kuća, zdravlje)
+        opis: Hiljade članova traže ponudu od svih osiguravača odjednom; najbolja ponuda dobija cijeli paket.
+        model: kolektivno-pregovaranje
+        rjesava: [skupe-police, ao-osiguranje, osiguranje-usjeva, odbijena-steta]
+        min_ucesnika: 1000
+        ulog: bez-uloga
+        povrat: [usteda, sigurnost]
+        rizik: nizak
+        skala: nacionalna
+      - id: kolektivno-refinansiranje
+        naziv: Kolektivno refinansiranje kredita
+        opis: Grupa dužnika s visokim kamatama pregovara refinansiranje s bankama; uz besplatno finansijsko savjetovanje.
+        model: kolektivno-pregovaranje
+        rjesava: [visoke-kamate, prezaduzenost, bankarske-naknade, brzi-krediti-prevare]
+        min_ucesnika: 500
+        ulog: bez-uloga
+        povrat: [usteda]
+        rizik: srednji
+        skala: nacionalna
+      - id: fond-uzajamne-pomoci-zdravlje
+        naziv: Fond uzajamne pomoći za liječenje
+        opis: Članovi plaćaju npr. 5 KM mjesečno; fond pokriva lijekove i liječenje koje javni fond ne pokriva.
+        model: uzajamni-fond
+        rjesava: [troskovi-inostranstvo, skupi-lijekovi, lijek-nije-na-listi, humanitarno-lijecenje, odbijen-zahtjev-fond]
+        min_ucesnika: 5000
+        ulog: mali
+        povrat: [sigurnost, drustveni-uticaj]
+        rizik: srednji
+        skala: nacionalna
+      - id: stedno-kreditna-zadruga
+        naziv: Štedno-kreditna zadruga / mikrofond zajednice
+        opis: Članovi štede i daju povoljne kredite jedni drugima i lokalnim biznisima (regulisana djelatnost – uz partnersku licenciranu instituciju).
+        model: zadruga
+        rjesava: [pristup-kreditima, brzi-krediti-prevare, visoke-kamate]
+        min_ucesnika: 1000
+        ulog: srednji
+        povrat: [dividenda, usluga]
+        rizik: visok
+        skala: regionalna
+      - id: dijaspora-investicioni-fond
+        naziv: Investicioni fond dijaspore
+        opis: Dijaspora ulaže u odabrane lokalne projekte s platforme, uz transparentne izvještaje i udio u dobiti.
+        model: zajednicka-firma
+        rjesava: [investiranje-dijaspora, nema-investicija, odliv-mozgova, povratak-uslovi]
+        min_ucesnika: 500
+        ulog: investicioni
+        povrat: [dividenda, drustveni-uticaj]
+        rizik: visok
+        skala: dijaspora
+
+  - id: telekom-digitalno
+    naziv: Telekomunikacije i digitalne usluge
+    ikona: "📶"
+    prilike:
+      - id: kolektivni-telekom-paket
+        naziv: Kolektivni telekom paket
+        opis: Masovni prelazak članova kod operatera koji ponudi najbolji paket bez skrivenih penala.
+        model: kolektivno-pregovaranje
+        rjesava: [visok-racun-telekom, ugovorna-obaveza, neovlastene-usluge]
+        min_ucesnika: 2000
+        ulog: bez-uloga
+        povrat: [usteda]
+        rizik: nizak
+        skala: nacionalna
+      - id: seoski-internet-provajder
+        naziv: Seoski internet provajder zajednice
+        opis: Mještani zajedno finansiraju bežičnu ili optičku mrežu za selo koje operateri zaobilaze.
+        model: zadruga
+        rjesava: [nema-interneta, slab-signal, spor-internet, odumiranje-sela]
+        min_ucesnika: 80
+        ulog: srednji
+        povrat: [usluga, usteda]
+        rizik: srednji
+        skala: lokalna
+      - id: coworking-centar
+        naziv: Coworking i centar za rad na daljinu
+        opis: Zajednički prostor s brzim internetom za freelancere, povratnike i mlade u manjim mjestima.
+        model: zadruga
+        rjesava: [rad-od-kuce, mladi-bez-iskustva, odliv-mozgova, nema-interneta]
+        min_ucesnika: 30
+        ulog: srednji
+        povrat: [usluga, prihod]
+        rizik: srednji
+        skala: lokalna
+      - id: digitalni-asistent-stari
+        naziv: Servis digitalne pomoći za starije
+        opis: Mladi uz naknadu pomažu starijima s e-uslugama, plaćanjem računa, video-pozivima s porodicom.
+        model: drustveno-preduzece
+        rjesava: [digitalna-pismenost, usamljenost-starih, stari-sami, mladi-bez-iskustva]
+        min_ucesnika: 30
+        ulog: mali
+        povrat: [prihod, usluga, drustveni-uticaj]
+        rizik: nizak
+        skala: lokalna
+      - id: it-akademija-zajednice
+        naziv: IT akademija i outsourcing zadruga
+        opis: Prekvalifikacija za IT uz mentore iz dijaspore, zatim zajednički rad na projektima za strane klijente.
+        model: zadruga
+        rjesava: [prekvalifikacija, nezaposlenost, 50-plus, niske-plate, odliv-mozgova]
+        min_ucesnika: 50
+        ulog: srednji
+        povrat: [prihod]
+        rizik: srednji
+        skala: nacionalna
+
+  - id: energija
+    naziv: Energija
+    ikona: "☀️"
+    prilike:
+      - id: solarna-energetska-zajednica
+        naziv: Solarna energetska zajednica
+        opis: Zajednička solarna elektrana na krovovima zgrada, škola ili na neplodnom zemljištu; članovi dijele proizvedenu energiju i prihod.
+        model: energetska-zajednica
+        rjesava: [visok-racun-struja, solarni-prosumer, energetsko-siromastvo]
+        min_ucesnika: 100
+        ulog: veliki
+        povrat: [usteda, dividenda]
+        rizik: srednji
+        skala: lokalna
+      - id: grupna-nabavka-solarnih
+        naziv: Grupna nabavka solarnih panela i toplotnih pumpi
+        opis: Jedan tender za stotine domaćinstava – niža cijena opreme i montaže, zajednička papirologija za priključak.
+        model: zajednicka-nabavka
+        rjesava: [visok-racun-struja, solarni-prosumer, prikljucak-struja, daljinsko-grijanje-cijena]
+        min_ucesnika: 200
+        ulog: veliki
+        povrat: [usteda]
+        rizik: nizak
+        skala: regionalna
+      - id: energetska-obnova-zgrada
+        naziv: Energetska obnova zgrada
+        opis: Stanari više zgrada zajedno nabavljaju izolaciju i stolariju, koriste subvencije i otplaćuju iz uštede.
+        model: zajednicka-nabavka
+        rjesava: [losa-izolacija, subvencije-ee, fasada-krov, daljinsko-grijanje-cijena]
+        min_ucesnika: 100
+        ulog: veliki
+        povrat: [usteda]
+        rizik: srednji
+        skala: lokalna
+      - id: kotlovnica-biomasa
+        naziv: Seoska kotlovnica na biomasu
+        opis: Zajednička kotlovnica i mala toplovodna mreža za naselje ili školu, na lokalnu biomasu.
+        model: zadruga
+        rjesava: [ogrjev-cijena, zagadjen-zrak, energetsko-siromastvo]
+        min_ucesnika: 50
+        ulog: veliki
+        povrat: [usteda, usluga]
+        rizik: visok
+        skala: lokalna
+      - id: proizvodnja-peleta
+        naziv: Lokalna proizvodnja peleta i briketa
+        opis: Prerada drvnog otpada iz pilana i šuma u pelet za članove i tržište.
+        model: zadruga
+        rjesava: [ogrjev-cijena, ogrjev-dostupnost, nezaposlenost, nema-investicija]
+        min_ucesnika: 30
+        ulog: veliki
+        povrat: [prihod, usteda]
+        rizik: srednji
+        skala: regionalna
+      - id: mreza-punjaca
+        naziv: Mreža punjača za električna vozila
+        opis: Zajednička ulaganja u punjače na parkinzima zgrada i u turističkim mjestima.
+        model: zajednicka-firma
+        rjesava: [elektricna-vozila, turizam]
+        min_ucesnika: 50
+        ulog: veliki
+        povrat: [prihod, usluga]
+        rizik: srednji
+        skala: regionalna
+
+  - id: poljoprivreda-hrana
+    naziv: Poljoprivreda i prerada hrane
+    ikona: "🌾"
+    prilike:
+      - id: zadruga-otkup-plasman
+        naziv: Zadruga za otkup i plasman
+        opis: Proizvođači zajedno prodaju trgovinama i izvoznicima u većim količinama i pregovaraju cijenu.
+        model: zadruga
+        rjesava: [otkup-cijena, plasman, nelojalan-uvoz, poticaji]
+        min_ucesnika: 30
+        ulog: srednji
+        povrat: [prihod]
+        rizik: srednji
+        skala: regionalna
+      - id: zajednicka-hladnjaca
+        naziv: Zajednička hladnjača i skladište
+        opis: Voće i povrće se čuva i prodaje van sezone po višoj cijeni.
+        model: zadruga
+        rjesava: [otkup-cijena, plasman]
+        min_ucesnika: 30
+        ulog: veliki
+        povrat: [prihod]
+        rizik: srednji
+        skala: lokalna
+      - id: mini-preradjivacki-pogon
+        naziv: Mini prerađivački pogon
+        opis: Zajednička sušara, sirana, mini mljekara, pogon za sokove, džemove i ajvar – veća dodana vrijednost.
+        model: zadruga
+        rjesava: [otkup-cijena, plasman, nezaposlenost, odumiranje-sela]
+        min_ucesnika: 20
+        ulog: veliki
+        povrat: [prihod]
+        rizik: srednji
+        skala: lokalna
+      - id: masinski-prsten
+        naziv: Mašinski prsten (dijeljenje mehanizacije)
+        opis: Zajednička nabavka i raspored korištenja traktora, kombajna i priključaka.
+        model: platforma-razmjene
+        rjesava: [mehanizacija, inputi-cijena]
+        min_ucesnika: 15
+        ulog: srednji
+        povrat: [usteda]
+        rizik: nizak
+        skala: lokalna
+      - id: grupna-nabavka-inputa
+        naziv: Grupna nabavka đubriva, sjemena, stočne hrane i goriva
+        opis: Narudžba direktno od uvoznika i proizvođača za stotine gazdinstava.
+        model: zajednicka-nabavka
+        rjesava: [inputi-cijena, cijena-goriva]
+        min_ucesnika: 50
+        ulog: srednji
+        povrat: [usteda]
+        rizik: nizak
+        skala: regionalna
+      - id: zajednicko-navodnjavanje
+        naziv: Zajednički sistem navodnjavanja
+        opis: Bunari, akumulacije i kap-po-kap sistem za više parcela, uz sufinansiranje općine.
+        model: javno-privatno-gradjansko
+        rjesava: [navodnjavanje, susa-toplotni-talas, steta-nepogode]
+        min_ucesnika: 20
+        ulog: veliki
+        povrat: [prihod, sigurnost]
+        rizik: srednji
+        skala: lokalna
+      - id: pretplata-na-farmu
+        naziv: Pretplata na farmu
+        opis: Gradske porodice unaprijed plate sezonu i sedmično dobijaju korpu svježih proizvoda.
+        model: pretplata-proizvodjac
+        rjesava: [visoke-cijene-namirnica, kvalitet-hrane, plasman, otkup-cijena]
+        min_ucesnika: 50
+        ulog: srednji
+        povrat: [usteda, prihod]
+        rizik: nizak
+        skala: regionalna
+      - id: zajednicki-brend
+        naziv: Zajednički brend i oznaka porijekla
+        opis: Grupna certifikacija (organsko, oznaka porijekla), zajednička ambalaža i marketing za lokalne proizvode.
+        model: zadruga
+        rjesava: [plasman, otkup-cijena, nelojalan-uvoz, turizam]
+        min_ucesnika: 20
+        ulog: srednji
+        povrat: [prihod]
+        rizik: srednji
+        skala: regionalna
+      - id: pcelarska-zadruga
+        naziv: Pčelarska i zadruga ljekovitog bilja
+        opis: Zajednička punionica, laboratorija i izvoz meda i bilja.
+        model: zadruga
+        rjesava: [plasman, otkup-cijena, odumiranje-sela]
+        min_ucesnika: 20
+        ulog: srednji
+        povrat: [prihod]
+        rizik: nizak
+        skala: regionalna
+      - id: zajednicko-osiguranje-stete
+        naziv: Fond zaštite od nepogoda za poljoprivrednike
+        opis: Zajednički fond i protivgradne mreže za članove; isplata nakon štete bez čekanja na državu.
+        model: uzajamni-fond
+        rjesava: [steta-nepogode, osiguranje-usjeva, steta-divljac, naknada-steta]
+        min_ucesnika: 200
+        ulog: mali
+        povrat: [sigurnost]
+        rizik: srednji
+        skala: regionalna
+
+  - id: turizam
+    naziv: Turizam
+    ikona: "🏞️"
+    prilike:
+      - id: mreza-seoskog-turizma
+        naziv: Mreža seoskog turizma
+        opis: Zajednička booking stranica, standardi, marketing i paketi (smještaj + hrana + aktivnosti) za domaćinstva u regiji.
+        model: zadruga
+        rjesava: [turizam, odumiranje-sela, plasman, nezaposlenost]
+        min_ucesnika: 20
+        ulog: srednji
+        povrat: [prihod]
+        rizik: srednji
+        skala: regionalna
+      - id: obnova-napustenih-kuca-turizam
+        naziv: Obnova napuštenih kuća za turizam
+        opis: Ulagači (i dijaspora) otkupljuju i obnavljaju prazne kuće za smještaj; vlasnici dobijaju udio.
+        model: zajednicka-firma
+        rjesava: [prazna-naselja, ruiniranje-objekti, turizam, investiranje-dijaspora]
+        min_ucesnika: 30
+        ulog: investicioni
+        povrat: [dividenda, prihod]
+        rizik: visok
+        skala: dijaspora
+      - id: lokalni-vodici-aktivnosti
+        naziv: Zadruga lokalnih vodiča i aktivnosti
+        opis: Planinarenje, rafting, gastro i kulturne ture koje vode mještani.
+        model: zadruga
+        rjesava: [turizam, mladi-bez-iskustva, nema-sadrzaja-mladi]
+        min_ucesnika: 15
+        ulog: mali
+        povrat: [prihod]
+        rizik: nizak
+        skala: lokalna
+
+  - id: stanovanje-gradnja
+    naziv: Stanovanje i gradnja
+    ikona: "🏗️"
+    prilike:
+      - id: stambena-zadruga
+        naziv: Neprofitna stambena zadruga
+        opis: Članovi zajedno grade stanove po cijeni koštanja, često na zemljištu koje daje općina; otplata bez zarade investitora.
+        model: zadruga
+        rjesava: [cijene-stanova, mladi-stan, visoke-kirije, socijalni-stanovi]
+        min_ucesnika: 50
+        ulog: investicioni
+        povrat: [usteda, usluga]
+        rizik: visok
+        skala: lokalna
+      - id: grupna-nabavka-gradjevinskog
+        naziv: Grupna nabavka građevinskog materijala
+        opis: Zajednička narudžba materijala i majstora za obnovu kuća i stanova.
+        model: zajednicka-nabavka
+        rjesava: [fasada-krov, losa-izolacija, cijene-stanova]
+        min_ucesnika: 50
+        ulog: veliki
+        povrat: [usteda]
+        rizik: nizak
+        skala: regionalna
+      - id: upravitelj-zgrada-zajednice
+        naziv: Upravitelj zgrada u vlasništvu stanara
+        opis: Stanari više zgrada osnivaju vlastitog upravitelja s transparentnim troškovima.
+        model: zadruga
+        rjesava: [upravitelj-zgrade, lift, zajednicki-troskovi, fasada-krov]
+        min_ucesnika: 300
+        ulog: mali
+        povrat: [usteda, usluga]
+        rizik: srednji
+        skala: lokalna
+      - id: studentski-smjestaj-zadruga
+        naziv: Studentski i omladinski smještaj
+        opis: Obnova praznih objekata u stanove za studente i mlade uz pristupačnu kiriju.
+        model: drustveno-preduzece
+        rjesava: [studentski-smjestaj, visoke-kirije, prazna-naselja]
+        min_ucesnika: 50
+        ulog: veliki
+        povrat: [usluga, dividenda]
+        rizik: srednji
+        skala: regionalna
+
+  - id: zdravlje-njega
+    naziv: Zdravlje i njega
+    ikona: "🩺"
+    prilike:
+      - id: zadruga-kucne-njege
+        naziv: Zadruga kućne njege
+        opis: Medicinske sestre i njegovatelji osnivaju zadrugu; porodice dobijaju pouzdanu njegu po fer cijeni.
+        model: zadruga
+        rjesava: [skupa-njega, stari-sami, palijativa, nezaposlenost, 50-plus]
+        min_ucesnika: 20
+        ulog: mali
+        povrat: [prihod, usluga]
+        rizik: nizak
+        skala: lokalna
+      - id: dnevni-centar-stari
+        naziv: Dnevni centar za starije
+        opis: Druženje, obroci, osnovna njega i aktivnosti tokom dana – djeca plaćaju članarinu, općina daje prostor.
+        model: javno-privatno-gradjansko
+        rjesava: [usamljenost-starih, stari-sami, nema-doma-starih]
+        min_ucesnika: 40
+        ulog: mali
+        povrat: [usluga, prihod]
+        rizik: nizak
+        skala: lokalna
+      - id: grupni-zdravstveni-paket
+        naziv: Grupni paket privatnih zdravstvenih usluga
+        opis: Hiljade članova dobijaju popust na preglede i dijagnostiku u privatnim klinikama u zamjenu za garantovan obim.
+        model: kolektivno-pregovaranje
+        rjesava: [liste-cekanja, nedostatak-ljekara, skupa-stomatologija]
+        min_ucesnika: 2000
+        ulog: bez-uloga
+        povrat: [usteda, usluga]
+        rizik: nizak
+        skala: regionalna
+      - id: telemedicina-selo
+        naziv: Telemedicina i mobilna ambulanta za sela
+        opis: Zajednički finansirana mobilna ambulanta i video-konsultacije sa ljekarima, uz partnera iz zdravstva.
+        model: drustveno-preduzece
+        rjesava: [ambulanta-selo, nedostatak-ljekara, hitna-pomoc, udaljenost-usluga]
+        min_ucesnika: 500
+        ulog: mali
+        povrat: [usluga, drustveni-uticaj]
+        rizik: srednji
+        skala: regionalna
+      - id: centar-djeca-posebne-potrebe
+        naziv: Centar za djecu s razvojnim poteškoćama
+        opis: Roditelji zajedno finansiraju terapeute (logoped, defektolog, senzorna terapija) i dijele troškove.
+        model: drustveno-preduzece
+        rjesava: [djecje-bolesti, djeca-posebne-potrebe, roditelj-njegovatelj]
+        min_ucesnika: 30
+        ulog: srednji
+        povrat: [usluga, usteda]
+        rizik: srednji
+        skala: lokalna
+      - id: grupna-nabavka-pomagala
+        naziv: Grupna nabavka lijekova i pomagala
+        opis: Zajednički uvoz pomagala (senzori za dijabetes, slušni aparati, kolica) i lijekova kroz registrovane apoteke.
+        model: zajednicka-nabavka
+        rjesava: [ortopedska-pomagala, skupi-lijekovi, nestasica-lijeka, dijabetes]
+        min_ucesnika: 200
+        ulog: srednji
+        povrat: [usteda]
+        rizik: srednji
+        skala: nacionalna
+      - id: psihoterapija-zajednice
+        naziv: Centar za mentalno zdravlje zajednice
+        opis: Psiholozi i psihoterapeuti nude grupnu i individualnu podršku po pristupačnoj cijeni, uz online sesije.
+        model: drustveno-preduzece
+        rjesava: [nedostupna-psihoterapija, depresija-anksioznost, mentalno-mladi, ptsp]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [usluga, drustveni-uticaj]
+        rizik: nizak
+        skala: regionalna
+
+  - id: saobracaj-mobilnost
+    naziv: Saobraćaj i mobilnost
+    ikona: "🚐"
+    prilike:
+      - id: seoski-kombi-prevoz
+        naziv: Seoski kombi prevoz
+        opis: Zajednički kombi i vozač po rasporedu (ambulanta, pijaca, škola, banka), uz rezervaciju preko platforme.
+        model: zadruga
+        rjesava: [nema-linije, rijetki-polasci, prevoz-penzionera, udaljenost-usluga, prevoz-djaka]
+        min_ucesnika: 50
+        ulog: mali
+        povrat: [usluga, prihod]
+        rizik: nizak
+        skala: lokalna
+      - id: dijeljenje-vozila
+        naziv: Dijeljenje vozila i zajednička vožnja
+        opis: Car sharing i organizovane zajedničke vožnje do posla i grada.
+        model: platforma-razmjene
+        rjesava: [cijena-goriva, guzve, parking, nema-linije]
+        min_ucesnika: 100
+        ulog: bez-uloga
+        povrat: [usteda]
+        rizik: nizak
+        skala: regionalna
+      - id: servis-za-model
+        naziv: Specijalizovani servis za problematične modele
+        opis: Vlasnici istog modela s fabričkom greškom zajedno finansiraju obuku servisa, alat i nabavku dijelova – i kolektivno traže odštetu od proizvođača.
+        model: zajednicka-firma
+        rjesava: [fabricka-greska, rezervni-dijelovi, prevara-servis, garancija-vozila, opoziv-vozila]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [usteda, usluga]
+        rizik: srednji
+        skala: nacionalna
+      - id: grupni-uvoz-dijelova
+        naziv: Grupni uvoz rezervnih dijelova i guma
+        opis: Zajednička narudžba direktno od distributera u EU.
+        model: zajednicka-nabavka
+        rjesava: [rezervni-dijelovi, carina-uvoz]
+        min_ucesnika: 100
+        ulog: srednji
+        povrat: [usteda]
+        rizik: nizak
+        skala: nacionalna
+
+  - id: otpad-okolis
+    naziv: Otpad, okoliš i komunalne usluge
+    ikona: "♻️"
+    prilike:
+      - id: reciklazni-centar
+        naziv: Reciklažni centar zajednice
+        opis: Odvojeno prikupljanje i prodaja sekundarnih sirovina; posao za ljude koji teško nalaze zaposlenje.
+        model: drustveno-preduzece
+        rjesava: [nema-reciklaze, divlje-deponije, kabasti-otpad, zaposljavanje-invalidi, nezaposlenost]
+        min_ucesnika: 30
+        ulog: srednji
+        povrat: [prihod, drustveni-uticaj]
+        rizik: srednji
+        skala: lokalna
+      - id: kompostana
+        naziv: Kompostana i proizvodnja supstrata
+        opis: Organski otpad iz domaćinstava i pijaca postaje kompost za poljoprivrednike.
+        model: zadruga
+        rjesava: [neredovan-odvoz, cijena-odvoza, inputi-cijena]
+        min_ucesnika: 30
+        ulog: srednji
+        povrat: [prihod, usteda]
+        rizik: nizak
+        skala: lokalna
+      - id: komunalna-zadruga
+        naziv: Komunalna zadruga naselja
+        opis: Mještani zajedno organizuju odvoz smeća, zimsko čišćenje i održavanje seoskog vodovoda gdje javno preduzeće ne dolazi.
+        model: zadruga
+        rjesava: [neredovan-odvoz, zimsko-odrzavanje, nema-vodovoda, gubici-mreza, neasfaltiran-put]
+        min_ucesnika: 50
+        ulog: mali
+        povrat: [usluga, usteda]
+        rizik: nizak
+        skala: lokalna
+      - id: drvna-prerada-lokalno
+        naziv: Lokalna prerada drveta i namještaj
+        opis: Umjesto izvoza trupaca – zajednička stolarija i proizvodnja namještaja s lokalnim brendom.
+        model: zadruga
+        rjesava: [sjeca-suma, nema-investicija, nezaposlenost, zatvorene-fabrike]
+        min_ucesnika: 20
+        ulog: veliki
+        povrat: [prihod]
+        rizik: visok
+        skala: regionalna
+
+  - id: rad-usluge
+    naziv: Rad, zanati i usluge
+    ikona: "🛠️"
+    prilike:
+      - id: radnicko-preuzimanje-firme
+        naziv: Radničko preuzimanje firme
+        opis: Radnici firme koja se zatvara ili nije isplaćivala plate preuzimaju je kroz radničku zadrugu, uz ulagače s platforme.
+        model: zadruga
+        rjesava: [zatvorene-fabrike, neisplacene-plate, neuplaceni-doprinosi, nezaposlenost]
+        min_ucesnika: 30
+        ulog: veliki
+        povrat: [prihod, dividenda]
+        rizik: visok
+        skala: lokalna
+      - id: zadruga-majstora
+        naziv: Zadruga provjerenih majstora
+        opis: Električari, vodoinstalateri, zidari s ocjenama, fiksnim cjenovnikom i garancijom na rad.
+        model: zadruga
+        rjesava: [prevara-trgovac, rad-na-crno, nezaposlenost, 50-plus]
+        min_ucesnika: 20
+        ulog: mali
+        povrat: [prihod, usluga]
+        rizik: nizak
+        skala: regionalna
+      - id: socijalno-preduzece-invalidi
+        naziv: Socijalno preduzeće za zapošljavanje osoba s invaliditetom
+        opis: Proizvodnja ili usluge (pakovanje, digitalizacija dokumenata, ugostiteljstvo) s prilagođenim radnim mjestima.
+        model: drustveno-preduzece
+        rjesava: [zaposljavanje-invalidi, prava-invalidi, nezaposlenost]
+        min_ucesnika: 20
+        ulog: srednji
+        povrat: [prihod, drustveni-uticaj]
+        rizik: srednji
+        skala: lokalna
+      - id: zadruga-freelancera
+        naziv: Zadruga freelancera
+        opis: Zajedničko knjigovodstvo, fakturisanje stranim klijentima, osiguranje i doprinosi za ljude koji rade online.
+        model: zadruga
+        rjesava: [rad-od-kuce, online-placanja, birokratija-firma, neuplaceni-doprinosi]
+        min_ucesnika: 50
+        ulog: mali
+        povrat: [usteda, usluga]
+        rizik: nizak
+        skala: nacionalna
+      - id: zanatska-radionica-mladi
+        naziv: Zanatska radionica i škola zanata
+        opis: Stari majstori prenose zanat mladima; proizvodi se prodaju preko platforme i turistima.
+        model: drustveno-preduzece
+        rjesava: [mladi-bez-iskustva, nezaposlenost, prekvalifikacija, turizam]
+        min_ucesnika: 15
+        ulog: mali
+        povrat: [prihod, drustveni-uticaj]
+        rizik: nizak
+        skala: lokalna
+      - id: zena-preduzetnica-mreza
+        naziv: Mreža žena preduzetnica
+        opis: Zajednička prodaja rukotvorina, hrane i usluga, mentorstvo i mikrokrediti za žene na selu i samohrane majke.
+        model: zadruga
+        rjesava: [samohrani, ravnopravnost-spolova, nezaposlenost, plasman]
+        min_ucesnika: 30
+        ulog: mali
+        povrat: [prihod, drustveni-uticaj]
+        rizik: nizak
+        skala: regionalna
+
+  - id: djeca-obrazovanje
+    naziv: Djeca i obrazovanje
+    ikona: "🧸"
+    prilike:
+      - id: roditeljski-vrtic
+        naziv: Roditeljski vrtić / igraonica
+        opis: Roditelji zajedno osnivaju vrtić gdje ga nema, uz prostor općine i licencirane odgajatelje.
+        model: javno-privatno-gradjansko
+        rjesava: [nema-mjesta-vrtic, nema-vrtica-selo, cijena-vrtica]
+        min_ucesnika: 25
+        ulog: srednji
+        povrat: [usluga, usteda]
+        rizik: srednji
+        skala: lokalna
+      - id: produzeni-boravak
+        naziv: Produženi boravak i pomoć u učenju
+        opis: Studenti i penzionisani nastavnici vode poslijepodnevni boravak i instrukcije po pristupačnoj cijeni.
+        model: drustveno-preduzece
+        rjesava: [kvalitet-nastave, samohrani, mladi-bez-iskustva]
+        min_ucesnika: 30
+        ulog: mali
+        povrat: [usluga, prihod]
+        rizik: nizak
+        skala: lokalna
+      - id: sportski-centar-zajednice
+        naziv: Sportski i omladinski centar zajednice
+        opis: Zajednička obnova terena i dvorane, članarine pokrivaju održavanje i trenere.
+        model: javno-privatno-gradjansko
+        rjesava: [sportski-tereni, nema-sadrzaja-mladi, ekrani-ovisnost, maloljetnicka-delinkvencija]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [usluga, drustveni-uticaj]
+        rizik: nizak
+        skala: lokalna
+
+  - id: pravne-usluge-zastita
+    naziv: Pravne usluge i zaštita prava
+    ikona: "⚖️"
+    prilike:
+      - id: kolektivna-pravna-zastita
+        naziv: Kolektivna pravna zaštita
+        opis: Hiljade ljudi s istim problemom (krediti u CHF, računi, neisplaćene plate) dijele trošak advokata i vode zajednički ili ogledni postupak.
+        model: uzajamni-fond
+        rjesava: [visoke-kamate, brojilo-obracun, neisplacene-plate, odbijena-steta, besplatna-pravna-pomoc, neizvrsene-presude]
+        min_ucesnika: 100
+        ulog: mali
+        povrat: [sigurnost, usteda]
+        rizik: srednji
+        skala: nacionalna
+      - id: kancelarija-za-dokumente
+        naziv: Servis za dokumente i administraciju
+        opis: Pomoć oko legalizacije, katastra, nasljeđivanja i dokumenata za dijasporu po fiksnoj cijeni.
+        model: drustveno-preduzece
+        rjesava: [legalizacija, katastar-gruntovnica, nasljedjivanje, dokumenti-dijaspora, spori-dokumenti]
+        min_ucesnika: 200
+        ulog: bez-uloga
+        povrat: [usluga, prihod]
+        rizik: nizak
+        skala: nacionalna
